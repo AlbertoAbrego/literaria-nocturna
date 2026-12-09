@@ -10,7 +10,6 @@ This story establishes the architectural decisions, security requirements, acces
 
 **This is a planning and architecture definition story. No authentication or authorization functionality should be implemented in this story.**
 
-
 ## User Story
 
 As the owner of Literaria Nocturna,
@@ -18,7 +17,6 @@ As the owner of Literaria Nocturna,
 I want to define a secure and maintainable authentication and authorization model,
 
 So that only authorized users can manage the book catalog while visitors can continue browsing it without signing in.
-
 
 ## Scope
 
@@ -45,7 +43,6 @@ The initial MVP will use a minimal role model:
 - No additional roles unless the existing architecture requires them for a documented reason.
 
 The architecture must allow future role expansion without introducing unnecessary complexity now.
-
 
 ### 2. Authentication Strategy
 
@@ -86,7 +83,6 @@ If JWT is selected, define:
 
 Avoid introducing refresh-token rotation or other advanced mechanisms unless they are justified by the MVP requirements.
 
-
 ### 3. User Account Lifecycle
 
 Define how administrator accounts will be created and maintained.
@@ -103,7 +99,6 @@ Define the recommended initial administrator provisioning mechanism.
 
 Consider deployment constraints and how the process will work in development and production.
 
-
 ### 4. Authorization Architecture
 
 Define how authorization will be enforced across the application.
@@ -119,7 +114,6 @@ Requirements:
 
 Identify the appropriate middleware, service, or other architectural components based on the existing backend conventions.
 
-
 ### 5. API Contract Definition
 
 Identify the authentication endpoints required for the MVP.
@@ -127,7 +121,7 @@ Identify the authentication endpoints required for the MVP.
 At minimum, evaluate the need for:
 
 - POST /api/auth/login\n- POST /api/auth/logout\n- GET /api/auth/me\n
-For each endpoint, define:
+  For each endpoint, define:
 
 - Purpose.
 - Authentication requirements.
@@ -139,7 +133,6 @@ For each endpoint, define:
 Do not implement the endpoints in this story.
 
 Also identify which existing book endpoints will require authorization and which will remain public.
-
 
 ### 6. Frontend Architecture
 
@@ -157,7 +150,6 @@ Consider:
 - Consistency with existing routing, API client, and state management conventions.
 
 Do not introduce a new state management library unless the existing architecture cannot reasonably support the requirements.
-
 
 ### 7. Testing Strategy
 
@@ -191,7 +183,6 @@ Define the testing approach for the upcoming implementation stories.
 - Direct API requests cannot bypass authorization.
 
 Define how test users and authentication state will be managed without relying on production credentials.
-
 
 ## Acceptance Criteria
 
@@ -399,9 +390,10 @@ Dependencies between these stories must be identified. If the repository reveals
 
 The final architecture decisions and implementation plan are documented in:
 
-``docs/design/authentication-and-authorization-architecture.md``
+`docs/design/authentication-and-authorization-architecture.md`
 
 ## Definition of Done
+
 - All acceptance criteria have been addressed.
 - Architectural decisions are justified using the actual project architecture (referenced files and patterns).
 - Security implications and deployment constraints have been considered.
@@ -410,11 +402,12 @@ The final architecture decisions and implementation plan are documented in:
 - No application code or runtime behavior has been changed.
 
 ## Unresolved Questions and Risks
-| Question | Status | Risk |
-| -------- | ------ | ---- |
-| **CSRF protection mechanism** | Unknown — requires product decision | With SameSite=Lax and credentials=true, cross-site POST requests are blocked, but same-site POST from the app origin could be vulnerable. Decision needed on double-submit cookie vs. CSRF token approach. |
-| **Admin session expiration time** | Unknown — requires product decision | MAX_AGE env var defaults need to be determined. Too short → frequent re-authentication friction; too long → security risk if cookie is stolen. |
-| **Initial admin credentials source** | Unknown — requires product decision | How are the first admin credentials provided? Environment variable? Deployment script? This affects the provisioning script design in Story 46. |
-| **Future role expansion** | Known future need | The architecture must allow adding editor, viewer, or other roles without redesign. The minimal admin role now should not preclude this. |
-| **withCredentials axios configuration** | Technical implementation detail | The http instance in src/shared/api/http.ts needs withCredentials: true. This is a trivial config change but must be tracked. |
-| **Production cookie domain** | Unknown — requires deployment decision | If the frontend is on Vercel (*.vercel.app) and backend on Render, the cookie domain attribute may need explicit setting for cross-subdomain cookie transmission. |
+
+| Question                                | Status                                 | Risk                                                                                                                                                                                                       |
+| --------------------------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **CSRF protection mechanism**           | Unknown — requires product decision    | With SameSite=Lax and credentials=true, cross-site POST requests are blocked, but same-site POST from the app origin could be vulnerable. Decision needed on double-submit cookie vs. CSRF token approach. |
+| **Admin session expiration time**       | Unknown — requires product decision    | MAX_AGE env var defaults need to be determined. Too short → frequent re-authentication friction; too long → security risk if cookie is stolen.                                                             |
+| **Initial admin credentials source**    | Unknown — requires product decision    | How are the first admin credentials provided? Environment variable? Deployment script? This affects the provisioning script design in Story 46.                                                            |
+| **Future role expansion**               | Known future need                      | The architecture must allow adding editor, viewer, or other roles without redesign. The minimal admin role now should not preclude this.                                                                   |
+| **withCredentials axios configuration** | Technical implementation detail        | The http instance in src/shared/api/http.ts needs withCredentials: true. This is a trivial config change but must be tracked.                                                                              |
+| **Production cookie domain**            | Unknown — requires deployment decision | If the frontend is on Vercel (*.vercel.app) and backend on Render, the cookie domain attribute may need explicit setting for cross-subdomain cookie transmission.                                          |
