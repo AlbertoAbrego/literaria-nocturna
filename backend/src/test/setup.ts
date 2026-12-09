@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import mongoose from "mongoose";
 import { BookModel } from "../models/book.model";
+import { UserModel } from "../models/user.model";
 import { globalConfigPath } from "./globalSetup";
 
 jest.setTimeout(20000);
@@ -14,6 +15,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await BookModel.deleteMany({});
+  await UserModel.deleteMany({});
 });
 
 afterAll(async () => {
