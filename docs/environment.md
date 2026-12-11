@@ -86,6 +86,8 @@ The local backend currently defines:
 ```text
 PORT
 MONGODB_URI
+SESSION_SECRET
+CORS_ORIGIN
 ```
 
 Other configuration values use the defaults defined by the application.
@@ -155,6 +157,10 @@ PORT
 RATE_LIMIT_WINDOW_MS
 RATE_LIMIT_MAX
 REQUEST_BODY_LIMIT
+SESSION_SECRET
+SESSION_MAX_AGE
+AUTH_LOGIN_RATE_LIMIT_WINDOW_MS
+AUTH_LOGIN_RATE_LIMIT_MAX
 ```
 
 The staging backend does not depend on the developer's local `.env` file.
@@ -266,14 +272,18 @@ E2E tests exercise the full stack (browser → frontend → backend → real Mon
 
 ### Backend Variables
 
-| Variable               | Development         | Staging | Description                                           |
-| ---------------------- | ------------------- | ------- | ----------------------------------------------------- |
-| `PORT`                 | Local `.env`        | Render  | Port used by the backend                              |
-| `MONGODB_URI`          | Local `.env`        | Render  | MongoDB connection string                             |
-| `CORS_ORIGIN`          | Application default | Render  | Allowed CORS origin(s)                                |
-| `RATE_LIMIT_WINDOW_MS` | Application default | Render  | Rate limiting time window                             |
-| `RATE_LIMIT_MAX`       | Application default | Render  | Maximum requests allowed within the rate limit window |
-| `REQUEST_BODY_LIMIT`   | Application default | Render  | Maximum accepted request body size                    |
+| Variable                          | Development         | Staging | Description                                                       |
+| --------------------------------- | ------------------- | ------- | ----------------------------------------------------------------- |
+| `PORT`                            | Local `.env`        | Render  | Port used by the backend                                          |
+| `MONGODB_URI`                     | Local `.env`        | Render  | MongoDB connection string                                         |
+| `CORS_ORIGIN`                     | Application default | Render  | Allowed CORS origin(s) — must be frontend origin, not backend URL |
+| `RATE_LIMIT_WINDOW_MS`            | Application default | Render  | General rate limiting time window                                 |
+| `RATE_LIMIT_MAX`                  | Application default | Render  | Maximum requests allowed within the general rate limit window     |
+| `REQUEST_BODY_LIMIT`              | Application default | Render  | Maximum accepted request body size                                |
+| `SESSION_SECRET`                  | Local `.env`        | Render  | Secret used to sign session cookies (required, never commit)      |
+| `SESSION_MAX_AGE`                 | Application default | Render  | Absolute session lifetime in ms (default: 86400000 = 24 hours)    |
+| `AUTH_LOGIN_RATE_LIMIT_WINDOW_MS` | Application default | Render  | Login-specific rate limiting window (independent from general)    |
+| `AUTH_LOGIN_RATE_LIMIT_MAX`       | Application default | Render  | Max login attempts per window (default: 20)                       |
 
 The available backend variables and their example values are documented in:
 

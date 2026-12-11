@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import { BookModel } from "../models/book.model";
 import { UserModel } from "../models/user.model";
 import { globalConfigPath } from "./globalSetup";
+import { initializeSessionMiddleware } from "../config/session";
 
 jest.setTimeout(20000);
 
@@ -11,6 +12,13 @@ beforeAll(async () => {
     MONGODB_URI: string;
   };
   await mongoose.connect(config.MONGODB_URI, { dbName: `test-${process.pid}` });
+  if (!process.env.SESSION_SECRET) {
+    process.env.SESSION_SECRET = "test-session-secret-for-jest";
+  }
+  if (!process.env.CORS_ORIGIN) {
+    process.env.CORS_ORIGIN = "http://localhost:5173";
+  }
+  initializeSessionMiddleware();
 });
 
 beforeEach(async () => {

@@ -24,3 +24,18 @@ export const healthLimiter = rateLimit({
     code: "RATE_LIMIT_EXCEEDED",
   },
 });
+
+const loginWindowMs =
+  parseInt(process.env.AUTH_LOGIN_RATE_LIMIT_WINDOW_MS ?? "", 10) || 15 * 60 * 1000;
+const loginMax = parseInt(process.env.AUTH_LOGIN_RATE_LIMIT_MAX ?? "", 10) || 20;
+
+export const loginLimiter = rateLimit({
+  windowMs: loginWindowMs,
+  max: loginMax,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    message: "Too many login attempts, please try again later.",
+    code: "RATE_LIMIT_EXCEEDED",
+  },
+});
