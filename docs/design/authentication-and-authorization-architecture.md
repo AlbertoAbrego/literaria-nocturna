@@ -411,3 +411,118 @@ The final architecture decisions and implementation plan are documented in:
 | **Future role expansion**               | Known future need                      | The architecture must allow adding editor, viewer, or other roles without redesign. The minimal admin role now should not preclude this.                                                                   |
 | **withCredentials axios configuration** | Technical implementation detail        | The http instance in src/shared/api/http.ts needs withCredentials: true. This is a trivial config change but must be tracked.                                                                              |
 | **Production cookie domain**            | Unknown — requires deployment decision | If the frontend is on Vercel (*.vercel.app) and backend on Render, the cookie domain attribute may need explicit setting for cross-subdomain cookie transmission.                                          |
+
+---
+
+## Story 47 Implementation Details
+
+The following section documents the actual backend authentication implementation delivered in Story 47.
+
+### Session Architecture and Persistence
+
+Sessions are server-managed using `express-session` with `connect-mongo` v6 (v5+ compatible). The session store connects to the existing MongoDB Atlas database via `mongoose.connection.getClient()` — no separate MongoDB connection is created.
+
+- Store initialization happens after the database connection is established (`initializeSessionMiddleware()` called in `server.ts` after `connectDatabase()`).
+- `connect-mongo` uses `autoRemove: 'native'` (default), which creates a TTL index on `sessions.expires` for database hygiene.
+- **MongoDB TTL cleanup is database hygiene, not authentication enforcement.** The `requireAuth` middleware is the security enforcement point — it validates session validity on every request regardless of whether TTL cleanup has run.
+
+### Cookie Attributes by Environment
+
+| Attribute  | Development                     | Production |
+| ---------- | ------------------------------- | ---------- |
+| `HttpOnly` | `true`                          | `true`     |
+| `Secure`   | `false`                         | `true`     |
+| `SameSite` | `Lax`                           | `None`     |
+| `Path`     | `/`                             | `/`        |
+| `Domain`   | omitted                         | omitted    |
+| `Max-Age`  | `SESSION_MAX_AGE` (default 24h) | same       |
+
+**Production (`SameSite=None; Secure`)**: Required for cross-origin cookie transmission between Vercel frontend and Render backend (different registrable domains). **Third-party cookie restrictions** (Safari ITP, strict enterprise policies) may block these cookies in some browsers — this is a documented risk. Custom domains under the same registrable domain are a more reliable alternative if cookie transmission proves problematic.
+
+**Development (`SameSite=Lax`)**: Frontend on `localhost:5173` and backend on `localhost:3000` are cross-origin but share the same site (localhost), so `Lax` allows cookie transmission.
+
+`app.set('trust proxy', 1)` is configured in production behind Render's reverse proxy to ensure `req.secure` and `Secure` cookie flag behave correctly.
+
+### Absolute Session Expiration
+
+On successful login, an immutable timestamp `absoluteExpiresAt` is stored in session data: `Date.now() + SESSION_MAX_AGE` (default 24 hours). This timestamp is never refreshed.
+
+The `requireAuth` middleware enforces absolute expiration on every protected request:
+
+1. Validates `userId` exists in session.
+2. Validates `absoluteExpiresAt` exists and is a valid numeric timestamp.
+3. If `absoluteExpiresAt <= Date.now()` → destroy session, return 401.
+4. Retrieves user from MongoDB; if user no longer exists → destroy session, return 401.
+5. Attaches public user info to `req.user` and continues.
+
+The middleware does **not** rely on `req.session.expires` or query MongoDB session documents directly for expiration enforcement.
+
+### Origin Validation and CSRF Token Validation
+
+These are **separate, independent mechanisms**:
+
+**Origin Validation** (applied to `POST /api/auth/login` and `POST /api/auth/logout`):
+
+- Exact match of `Origin` header against `CORS_ORIGIN` allowed origins.
+- Missing Origin → 403.
+- Mismatched Origin → 403.
+- No partial string matching or arbitrary origins.
+
+**CSRF Token Validation** (`X-CSRF-TOKEN` header middleware):
+
+- Session-bound anti-CSRF token validated by the server using `crypto.timingSafeEqual()`.
+- Validates token presence, type (string), and length before comparison.
+- Length mismatches handled safely without unhandled errors.
+- Token generated via `crypto.randomBytes()` (never `Math.random()`).
+- Returns 401 when no authenticated session exists (authentication precedence).
+- Returns 403 when token is missing, malformed, or invalid.
+
+### CSRF Middleware Boundary (Stories 47 and 48)
+
+**Story 47**: Implements the reusable `X-CSRF-TOKEN` validation middleware and tests it directly without mounting it on an application endpoint. Origin validation is applied to login/logout routes. The middleware is **not** applied to Book mutation routes.
+
+**Story 48**: Integrates the reusable CSRF middleware into protected Book mutation routes (create, update, delete).
+
+Login and logout use Origin validation, not the CSRF token middleware.
+
+### Credential Enumeration Mitigation
+
+- Always performs password comparison using `bcrypt.compare()`.
+- When the user does not exist, compares against a **precomputed valid bcrypt dummy hash** with the same work factor (12). The dummy hash is never regenerated per login attempt.
+- Returns the same generic "Invalid credentials" 401 response for unknown email and incorrect password.
+- Reduces timing differences that could reveal email existence.
+
+### Login Rate Limiting
+
+Login-specific rate limiter using dedicated environment variables:
+
+- `AUTH_LOGIN_RATE_LIMIT_WINDOW_MS` (default: 900000ms = 15 minutes)
+- `AUTH_LOGIN_RATE_LIMIT_MAX` (default: 20 attempts)
+
+Configured independently from the general API rate limiter (`RATE_LIMIT_WINDOW_MS`/`RATE_LIMIT_MAX`). Path-specific middleware applied only to `/api/auth/login`. The limiter can temporarily block requests exceeding its threshold — it does not guarantee legitimate administrator access will never be blocked.
+
+**Multi-instance limitation**: The rate limiter uses an in-memory store (express-rate-limit default). In multi-instance deployments, each instance maintains its own counter. A distributed rate-limiting store (e.g., Redis) would be needed for accurate global limits — this is not currently required for the MVP.
+
+### CORS Configuration
+
+- `credentials: true` preserved.
+- Explicit frontend origin allowlisting via `CORS_ORIGIN` env var (no wildcard `*` with credentials).
+- `allowedHeaders` includes `X-CSRF-TOKEN` so the browser can send the token after a successful CORS preflight.
+- `CORS_ORIGIN` must represent the frontend origin (Vercel URL), not the backend's Render URL.
+
+### Error Handling
+
+- `AUTHENTICATION_ERROR` added to the `ErrorCodes` enum.
+- Invalid credentials or unauthenticated session → 401 with `AUTHENTICATION_ERROR` code.
+- Invalid Origin or CSRF token → 403 with `AUTHENTICATION_ERROR` code.
+- Internal session persistence or destruction errors → 500 (generic "Internal Server Error", no internal details leaked).
+- All errors follow the existing `{ message, code, details? }` format via `AppError`.
+
+### Environment Variables Added
+
+| Variable                          | Default        | Description                                       |
+| --------------------------------- | -------------- | ------------------------------------------------- |
+| `SESSION_SECRET`                  | (required)     | Secret for signing session cookies — never commit |
+| `SESSION_MAX_AGE`                 | 86400000 (24h) | Absolute session lifetime in milliseconds         |
+| `AUTH_LOGIN_RATE_LIMIT_WINDOW_MS` | 900000 (15m)   | Login-specific rate limiting window               |
+| `AUTH_LOGIN_RATE_LIMIT_MAX`       | 20             | Max login attempts per window                     |

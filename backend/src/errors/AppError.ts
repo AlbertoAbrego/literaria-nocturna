@@ -3,6 +3,7 @@ export const ErrorCodes = {
   NOT_FOUND: "NOT_FOUND",
   CONFLICT: "CONFLICT",
   INTERNAL_ERROR: "INTERNAL_ERROR",
+  AUTHENTICATION_ERROR: "AUTHENTICATION_ERROR",
 } as const;
 // `as const` narrows each property to its literal string type instead of `string`,
 // so ErrorCode can be a precise union and typos in codes fail at compile time.
