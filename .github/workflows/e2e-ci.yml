@@ -12,7 +12,7 @@ name: E2E CI
 on:
   schedule:
     # Nightly full matrix (UTC).
-    - cron: "17 6 * * *"
+    - cron: '17 6 * * *'
   workflow_dispatch:
   push:
     branches:
@@ -30,7 +30,7 @@ jobs:
       mongodb:
         image: mongo:7
         ports:
-          - "27017:27017"
+          - '27017:27017'
         options: >-
           --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 })'"
           --health-interval 10s
@@ -68,8 +68,9 @@ jobs:
       # gitignored), and the backend dev server loads the same file.
       - name: Create backend E2E environment file
         run: |
-          printf "MONGODB_URI=%s\nPORT=3000\n" \
-            "mongodb://127.0.0.1:27017/literaria-nocturna-e2e" > backend/.env
+          printf "MONGODB_URI=%s\nPORT=3000\nSESSION_SECRET=%s\n" \
+            "mongodb://127.0.0.1:27017/literaria-nocturna-e2e" \
+            "ci-test-session-secret-at-least-32-characters" > backend/.env
 
       - name: Run E2E suite (Chromium desktop)
         run: npm run test:e2e:ci
@@ -97,7 +98,7 @@ jobs:
       mongodb:
         image: mongo:7
         ports:
-          - "27017:27017"
+          - '27017:27017'
         options: >-
           --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 })'"
           --health-interval 10s
@@ -133,8 +134,9 @@ jobs:
 
       - name: Create backend E2E environment file
         run: |
-          printf "MONGODB_URI=%s\nPORT=3000\n" \
-            "mongodb://127.0.0.1:27017/literaria-nocturna-e2e" > backend/.env
+          printf "MONGODB_URI=%s\nPORT=3000\nSESSION_SECRET=%s\n" \
+            "mongodb://127.0.0.1:27017/literaria-nocturna-e2e" \
+            "ci-test-session-secret-at-least-32-characters" > backend/.env
 
       - name: Run E2E suite (${{ matrix.project }})
         run: E2E_EXTENDED_MATRIX=1 npx playwright test --project=${{ matrix.project }}
@@ -162,7 +164,7 @@ jobs:
       mongodb:
         image: mongo:7
         ports:
-          - "27017:27017"
+          - '27017:27017'
         options: >-
           --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 })'"
           --health-interval 10s
@@ -198,8 +200,9 @@ jobs:
 
       - name: Create backend E2E environment file
         run: |
-          printf "MONGODB_URI=%s\nPORT=3000\n" \
-            "mongodb://127.0.0.1:27017/literaria-nocturna-e2e" > backend/.env
+          printf "MONGODB_URI=%s\nPORT=3000\nSESSION_SECRET=%s\n" \
+            "mongodb://127.0.0.1:27017/literaria-nocturna-e2e" \
+            "ci-test-session-secret-at-least-32-characters" > backend/.env
 
       - name: Run E2E suite (${{ matrix.project }})
         run: E2E_EXTENDED_MATRIX=1 npx playwright test --project=${{ matrix.project }}
