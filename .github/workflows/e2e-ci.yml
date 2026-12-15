@@ -12,7 +12,7 @@ name: E2E CI
 on:
   schedule:
     # Nightly full matrix (UTC).
-    - cron: '17 6 * * *'
+    - cron: "17 6 * * *"
   workflow_dispatch:
   push:
     branches:
@@ -30,7 +30,7 @@ jobs:
       mongodb:
         image: mongo:7
         ports:
-          - '27017:27017'
+          - "27017:27017"
         options: >-
           --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 })'"
           --health-interval 10s
@@ -98,7 +98,7 @@ jobs:
       mongodb:
         image: mongo:7
         ports:
-          - '27017:27017'
+          - "27017:27017"
         options: >-
           --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 })'"
           --health-interval 10s
@@ -164,7 +164,7 @@ jobs:
       mongodb:
         image: mongo:7
         ports:
-          - '27017:27017'
+          - "27017:27017"
         options: >-
           --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 })'"
           --health-interval 10s

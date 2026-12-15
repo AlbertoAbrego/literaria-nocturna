@@ -2,6 +2,7 @@ import type { Request, Response, NextFunction } from "express";
 import { AppError, ErrorCodes } from "../errors/AppError";
 import { UserModel } from "../models/user.model";
 import { getSessionMaxAgeMs } from "../config/session";
+import type { UserRole } from "../constants/user-roles";
 
 function isSessionExpired(absoluteExpiresAt: number): boolean {
   return absoluteExpiresAt <= Date.now();
@@ -73,6 +74,17 @@ export async function optionalAuth(
   } catch (error) {
     next(error);
   }
+}
+
+export function requireRole(
+  requiredRole: UserRole,
+): (req: Request, _res: Response, next: NextFunction) => void {
+  return function roleGuard(req: Request, _res: Response, next: NextFunction): void {
+    if (!req.user || req.user.role !== requiredRole) {
+      return next(new AppError("Forbidden", 403, ErrorCodes.AUTHENTICATION_ERROR));
+    }
+    next();
+  };
 }
 
 export function generateAbsoluteExpiresAt(): number {
