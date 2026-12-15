@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router";
 import type { Book } from "@/features/books/types";
+import { useAuth } from "@/features/auth/useAuth";
 import Button from "@/shared/components/ui/Button";
 import {
   Table,
@@ -27,6 +28,7 @@ const COLUMNS = ["Title", "Author", "Genre", "Synopsis", "Actions"] as const;
 
 function BookTable({ books, isLoading, isError, isFiltered, onRetry }: BookTableProps) {
   const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
 
   if (isError) {
     return <ErrorState onRetry={onRetry} />;
@@ -69,7 +71,9 @@ function BookTable({ books, isLoading, isError, isFiltered, onRetry }: BookTable
                     >
                       View Details
                     </Button>
-                    <DeleteBookButton bookId={book._id} bookTitle={book.title} />
+                    {isAuthenticated && (
+                      <DeleteBookButton bookId={book._id} bookTitle={book.title} />
+                    )}
                   </span>
                 </TableCell>
               </TableRow>

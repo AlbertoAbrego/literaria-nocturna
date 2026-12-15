@@ -49,6 +49,20 @@ describe("BooksPage", () => {
     expect(screen.getAllByRole("row")).toHaveLength(6);
   });
 
+  it("hides the create action from unauthenticated visitors", async () => {
+    renderWithProviders(<BooksPage />, { route: "/books" });
+
+    await waitFor(() => expect(screen.getByText("The Whisper of the Void")).toBeInTheDocument());
+    expect(screen.queryByRole("link", { name: "Create Book" })).not.toBeInTheDocument();
+  });
+
+  it("shows the create action to administrators", async () => {
+    renderWithProviders(<BooksPage />, { route: "/books", authenticated: true });
+
+    await waitFor(() => expect(screen.getByText("The Whisper of the Void")).toBeInTheDocument());
+    expect(screen.getByRole("link", { name: "Create Book" })).toBeInTheDocument();
+  });
+
   it("retries the request after a transient failure", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const response = paginatedBooks();
@@ -95,7 +109,7 @@ describe("BooksPage", () => {
       defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: 60_000 } },
     });
 
-    renderWithProviders(<BooksPage />, { route: "/books", queryClient });
+    renderWithProviders(<BooksPage />, { route: "/books", queryClient, authenticated: true });
 
     await waitFor(() => expect(screen.getByText("The Whisper of the Void")).toBeInTheDocument());
     expect(screen.getAllByRole("row")).toHaveLength(6);
@@ -110,7 +124,7 @@ describe("BooksPage", () => {
   });
 
   it("keeps the book when the deletion is cancelled", async () => {
-    renderWithProviders(<BooksPage />, { route: "/books" });
+    renderWithProviders(<BooksPage />, { route: "/books", authenticated: true });
 
     await waitFor(() => expect(screen.getByText("The Whisper of the Void")).toBeInTheDocument());
 
@@ -122,7 +136,7 @@ describe("BooksPage", () => {
   });
 
   it("deletes multiple books sequentially", async () => {
-    renderWithProviders(<BooksPage />, { route: "/books" });
+    renderWithProviders(<BooksPage />, { route: "/books", authenticated: true });
 
     await waitFor(() => expect(screen.getByText("The Whisper of the Void")).toBeInTheDocument());
     expect(screen.getAllByRole("row")).toHaveLength(6);
@@ -137,7 +151,7 @@ describe("BooksPage", () => {
   });
 
   it("supports keyboard navigation through the delete flow", async () => {
-    renderWithProviders(<BooksPage />, { route: "/books" });
+    renderWithProviders(<BooksPage />, { route: "/books", authenticated: true });
 
     await waitFor(() => expect(screen.getByText("The Whisper of the Void")).toBeInTheDocument());
 
@@ -463,7 +477,7 @@ describe("BooksPage", () => {
       const router = createMemoryRouter([{ path: "/books", element: <BooksPage /> }], {
         initialEntries: ["/books?page=3"],
       });
-      renderWithProviders(<RouterProvider router={router} />);
+      renderWithProviders(<RouterProvider router={router} />, { authenticated: true });
 
       await waitFor(() => expect(screen.getByText("Page Three Book")).toBeInTheDocument());
       await waitFor(() => expect(screen.getByText("Showing 5–5 of 5 volumes")).toBeInTheDocument());
@@ -512,7 +526,7 @@ describe("BooksPage", () => {
         }),
       );
 
-      renderWithProviders(<BooksPage />, { route: "/books" });
+      renderWithProviders(<BooksPage />, { route: "/books", authenticated: true });
 
       await waitFor(() => expect(screen.getByText("Showing 1–1 of 1 volume")).toBeInTheDocument());
 
@@ -603,7 +617,7 @@ describe("BooksPage", () => {
         }),
       );
 
-      renderWithProviders(<BooksPage />, { route: "/books?title=Whisper" });
+      renderWithProviders(<BooksPage />, { route: "/books?title=Whisper", authenticated: true });
 
       await waitFor(() => expect(screen.getByText("Showing 1–5 of 5 volumes")).toBeInTheDocument());
 

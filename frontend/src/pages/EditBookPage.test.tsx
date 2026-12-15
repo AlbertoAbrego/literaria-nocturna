@@ -19,7 +19,7 @@ const UPDATED_BOOK = {
     "A scholar discovers that her university library is cataloging books that should not exist.",
 };
 
-function renderEditApp(initialEntry: string) {
+function renderEditApp(initialEntry: string, options: { authenticated?: boolean } = {}) {
   const router = createMemoryRouter(
     [
       { path: "/", element: <></> },
@@ -29,7 +29,7 @@ function renderEditApp(initialEntry: string) {
     ],
     { initialEntries: [initialEntry] },
   );
-  return renderWithProviders(<RouterProvider router={router} />);
+  return renderWithProviders(<RouterProvider router={router} />, options);
 }
 
 async function submitUpdate(title: string) {
@@ -172,7 +172,7 @@ describe("EditBookPage", () => {
   });
 
   it("navigates from the volume details to the edit page", async () => {
-    renderEditApp(`/books/${SEED_ID}`);
+    renderEditApp(`/books/${SEED_ID}`, { authenticated: true });
 
     await waitFor(() =>
       expect(

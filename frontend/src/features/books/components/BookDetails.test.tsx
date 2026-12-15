@@ -45,15 +45,26 @@ describe("BookDetails", () => {
     );
   });
 
-  it("provides a link to edit the volume", () => {
+  it("provides a link to edit the volume for administrators", () => {
     const book = createBook();
 
-    renderWithProviders(<BookDetails book={book} />, { route: "/books" });
+    renderWithProviders(<BookDetails book={book} />, {
+      route: "/books",
+      authenticated: true,
+    });
 
     expect(screen.getByRole("link", { name: /edit this volume/i })).toHaveAttribute(
       "href",
       `/books/${book._id}/edit`,
     );
+  });
+
+  it("hides the edit link from unauthenticated visitors", () => {
+    const book = createBook();
+
+    renderWithProviders(<BookDetails book={book} />, { route: "/books" });
+
+    expect(screen.queryByRole("link", { name: /edit this volume/i })).not.toBeInTheDocument();
   });
 
   it("exposes accessible semantics", () => {

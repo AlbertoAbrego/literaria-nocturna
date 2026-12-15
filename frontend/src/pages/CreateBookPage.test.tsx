@@ -14,7 +14,7 @@ const NEW_BOOK = {
   synopsis: "An astronomer records the stars as they dim one by one.",
 };
 
-function renderCreateApp(initialEntry: string) {
+function renderCreateApp(initialEntry: string, options: { authenticated?: boolean } = {}) {
   const router = createMemoryRouter(
     [
       { path: "/", element: <></> },
@@ -24,7 +24,7 @@ function renderCreateApp(initialEntry: string) {
     ],
     { initialEntries: [initialEntry] },
   );
-  return renderWithProviders(<RouterProvider router={router} />);
+  return renderWithProviders(<RouterProvider router={router} />, options);
 }
 
 async function fillNewBookForm() {
@@ -98,7 +98,7 @@ describe("CreateBookPage", () => {
   });
 
   it("navigates from the catalog to the create page", async () => {
-    renderCreateApp("/books");
+    renderCreateApp("/books", { authenticated: true });
 
     await userEvent.click(screen.getByRole("link", { name: "Create Book" }));
 
