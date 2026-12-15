@@ -6,13 +6,23 @@ import {
   expectNotFoundError,
   expectValidationError,
 } from "../helpers/assertions";
+import { createAdminUser, loginAdmin, type AuthSession } from "../helpers/auth";
 
 describe("PATCH /api/books/:id", () => {
+  let session: AuthSession;
+
+  beforeEach(async () => {
+    await createAdminUser();
+    session = await loginAdmin();
+  });
+
   it("TC-H6-001: update an existing book and respond with status 200 OK", async () => {
     const [book] = await seedBooks([createBookModel()]);
 
     const res = await testRequest
       .patch(`/api/books/${book._id}`)
+      .set("Cookie", session.cookie)
+      .set("X-CSRF-TOKEN", session.csrfToken)
       .send(createBookDto({ title: "Nuevo Título" }));
 
     expect(res.status).toBe(200);
@@ -24,6 +34,8 @@ describe("PATCH /api/books/:id", () => {
 
     const res = await testRequest
       .patch(`/api/books/${book._id}`)
+      .set("Cookie", session.cookie)
+      .set("X-CSRF-TOKEN", session.csrfToken)
       .send({ synopsis: "Una nueva sinopsis." });
 
     expect(res.status).toBe(200);
@@ -35,7 +47,11 @@ describe("PATCH /api/books/:id", () => {
   });
 
   it("TC-H6-003: reject an invalid ObjectId with 400 Bad Request", async () => {
-    const res = await testRequest.patch("/api/books/not-an-id").send(createBookDto());
+    const res = await testRequest
+      .patch("/api/books/not-an-id")
+      .set("Cookie", session.cookie)
+      .set("X-CSRF-TOKEN", session.csrfToken)
+      .send(createBookDto());
 
     expect(res.status).toBe(400);
     expect(res.body).toMatchObject({
@@ -47,7 +63,11 @@ describe("PATCH /api/books/:id", () => {
   it("TC-H6-004: reject an invalid genre with 400 Bad Request", async () => {
     const [book] = await seedBooks([createBookModel()]);
 
-    const res = await testRequest.patch(`/api/books/${book._id}`).send({ genre: "Misterio" });
+    const res = await testRequest
+      .patch(`/api/books/${book._id}`)
+      .set("Cookie", session.cookie)
+      .set("X-CSRF-TOKEN", session.csrfToken)
+      .send({ genre: "Misterio" });
 
     expectValidationError(res);
   });
@@ -55,7 +75,11 @@ describe("PATCH /api/books/:id", () => {
   it("TC-H6-005: reject an empty request body with 400 Bad Request", async () => {
     const [book] = await seedBooks([createBookModel()]);
 
-    const res = await testRequest.patch(`/api/books/${book._id}`).send({});
+    const res = await testRequest
+      .patch(`/api/books/${book._id}`)
+      .set("Cookie", session.cookie)
+      .set("X-CSRF-TOKEN", session.csrfToken)
+      .send({});
 
     expect(res.status).toBe(400);
     expect(res.body).toMatchObject({
@@ -68,6 +92,8 @@ describe("PATCH /api/books/:id", () => {
   it("TC-H6-006: return 404 NotFound for a valid non-existent ObjectId", async () => {
     const res = await testRequest
       .patch("/api/books/66f000000000000000000000")
+      .set("Cookie", session.cookie)
+      .set("X-CSRF-TOKEN", session.csrfToken)
       .send(createBookDto());
 
     expectNotFoundError(res);
@@ -83,6 +109,8 @@ describe("PATCH /api/books/:id", () => {
 
     const res = await testRequest
       .patch(`/api/books/${bookB._id}`)
+      .set("Cookie", session.cookie)
+      .set("X-CSRF-TOKEN", session.csrfToken)
       .send({ title: bookA.title, author: bookA.author });
 
     expectConflictError(res);

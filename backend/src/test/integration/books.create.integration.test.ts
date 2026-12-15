@@ -2,12 +2,24 @@ import { testRequest } from "../helpers/request";
 import { seedBooks } from "../helpers/database";
 import { createBookDto, createBookModel } from "../helpers/factories";
 import { expectConflictError, expectValidationError } from "../helpers/assertions";
+import { createAdminUser, loginAdmin, type AuthSession } from "../helpers/auth";
 import type { CreateBookDto } from "../../dto/book/create-book.dto";
 
 describe("POST /api/books", () => {
+  let session: AuthSession;
+
+  beforeEach(async () => {
+    await createAdminUser();
+    session = await loginAdmin();
+  });
+
   it("TC-H2-001: create a valid book and respond with status 201 Created", async () => {
     const dto = createBookDto();
-    const res = await testRequest.post("/api/books").send(dto);
+    const res = await testRequest
+      .post("/api/books")
+      .set("Cookie", session.cookie)
+      .set("X-CSRF-TOKEN", session.csrfToken)
+      .send(dto);
 
     expect(res.status).toBe(201);
     expect(res.body).toMatchObject(dto);
@@ -18,7 +30,11 @@ describe("POST /api/books", () => {
     const dto = createBookDto({ title: "Duplicate Title", author: "Duplicate Author" });
     await seedBooks([createBookModel({ title: "Duplicate Title", author: "Duplicate Author" })]);
 
-    const res = await testRequest.post("/api/books").send(dto);
+    const res = await testRequest
+      .post("/api/books")
+      .set("Cookie", session.cookie)
+      .set("X-CSRF-TOKEN", session.csrfToken)
+      .send(dto);
 
     expectConflictError(res);
   });
@@ -27,7 +43,11 @@ describe("POST /api/books", () => {
     const dto: Partial<CreateBookDto> = createBookDto();
     delete dto.title;
 
-    const res = await testRequest.post("/api/books").send(dto);
+    const res = await testRequest
+      .post("/api/books")
+      .set("Cookie", session.cookie)
+      .set("X-CSRF-TOKEN", session.csrfToken)
+      .send(dto);
 
     expectValidationError(res);
   });
@@ -38,6 +58,8 @@ describe("POST /api/books", () => {
 
       const res = await testRequest
         .post("/api/books")
+        .set("Cookie", session.cookie)
+        .set("X-CSRF-TOKEN", session.csrfToken)
         .send(createBookDto({ title: "Same Title", author: "Author Two" }));
 
       expect(res.status).toBe(201);
@@ -50,6 +72,8 @@ describe("POST /api/books", () => {
 
       const res = await testRequest
         .post("/api/books")
+        .set("Cookie", session.cookie)
+        .set("X-CSRF-TOKEN", session.csrfToken)
         .send(createBookDto({ title: "Title Two", author: "Same Author" }));
 
       expect(res.status).toBe(201);
@@ -62,6 +86,8 @@ describe("POST /api/books", () => {
 
       const res = await testRequest
         .post("/api/books")
+        .set("Cookie", session.cookie)
+        .set("X-CSRF-TOKEN", session.csrfToken)
         .send(createBookDto({ title: "Duplicate Title", author: "Duplicate Author" }));
 
       expectConflictError(res);
@@ -71,8 +97,16 @@ describe("POST /api/books", () => {
       const dto = createBookDto({ title: "Concurrent Title", author: "Concurrent Author" });
 
       const [res1, res2] = await Promise.all([
-        testRequest.post("/api/books").send(dto),
-        testRequest.post("/api/books").send(dto),
+        testRequest
+          .post("/api/books")
+          .set("Cookie", session.cookie)
+          .set("X-CSRF-TOKEN", session.csrfToken)
+          .send(dto),
+        testRequest
+          .post("/api/books")
+          .set("Cookie", session.cookie)
+          .set("X-CSRF-TOKEN", session.csrfToken)
+          .send(dto),
       ]);
 
       const statuses = [res1.status, res2.status].sort();

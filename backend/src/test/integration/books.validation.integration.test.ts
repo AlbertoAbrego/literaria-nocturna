@@ -1,11 +1,23 @@
 import { testRequest } from "../helpers/request";
 import { createBookDto } from "../helpers/factories";
 import { expectValidationError } from "../helpers/assertions";
+import { createAdminUser, loginAdmin, type AuthSession } from "../helpers/auth";
 
 describe("Validation integration — field-level details", () => {
   describe("POST /api/books — CreateBookDto", () => {
+    let session: AuthSession;
+
+    beforeEach(async () => {
+      await createAdminUser();
+      session = await loginAdmin();
+    });
+
     it("reject empty body with details.body", async () => {
-      const res = await testRequest.post("/api/books").send({});
+      const res = await testRequest
+        .post("/api/books")
+        .set("Cookie", session.cookie)
+        .set("X-CSRF-TOKEN", session.csrfToken)
+        .send({});
       expectValidationError(res);
       expect(res.body.details).toEqual({ body: "Request body is missing" });
     });
@@ -14,7 +26,11 @@ describe("Validation integration — field-level details", () => {
       const dto = createBookDto();
       const { title, ...rest } = dto;
       void title;
-      const res = await testRequest.post("/api/books").send(rest);
+      const res = await testRequest
+        .post("/api/books")
+        .set("Cookie", session.cookie)
+        .set("X-CSRF-TOKEN", session.csrfToken)
+        .send(rest);
       expectValidationError(res);
       expect(res.body.details).toHaveProperty("title");
     });
@@ -23,7 +39,11 @@ describe("Validation integration — field-level details", () => {
       const dto = createBookDto();
       const { author, ...rest } = dto;
       void author;
-      const res = await testRequest.post("/api/books").send(rest);
+      const res = await testRequest
+        .post("/api/books")
+        .set("Cookie", session.cookie)
+        .set("X-CSRF-TOKEN", session.csrfToken)
+        .send(rest);
       expectValidationError(res);
       expect(res.body.details).toHaveProperty("author");
     });
@@ -32,7 +52,11 @@ describe("Validation integration — field-level details", () => {
       const dto = createBookDto();
       const { genre, ...rest } = dto;
       void genre;
-      const res = await testRequest.post("/api/books").send(rest);
+      const res = await testRequest
+        .post("/api/books")
+        .set("Cookie", session.cookie)
+        .set("X-CSRF-TOKEN", session.csrfToken)
+        .send(rest);
       expectValidationError(res);
       expect(res.body.details).toHaveProperty("genre");
     });
@@ -41,13 +65,21 @@ describe("Validation integration — field-level details", () => {
       const dto = createBookDto();
       const { synopsis, ...rest } = dto;
       void synopsis;
-      const res = await testRequest.post("/api/books").send(rest);
+      const res = await testRequest
+        .post("/api/books")
+        .set("Cookie", session.cookie)
+        .set("X-CSRF-TOKEN", session.csrfToken)
+        .send(rest);
       expectValidationError(res);
       expect(res.body.details).toHaveProperty("synopsis");
     });
 
     it("reject multiple missing fields with all field keys in details", async () => {
-      const res = await testRequest.post("/api/books").send({ title: "Only Title" });
+      const res = await testRequest
+        .post("/api/books")
+        .set("Cookie", session.cookie)
+        .set("X-CSRF-TOKEN", session.csrfToken)
+        .send({ title: "Only Title" });
       expectValidationError(res);
       const details = res.body.details as Record<string, string>;
       expect(Object.keys(details)).toEqual(expect.arrayContaining(["author", "genre", "synopsis"]));
@@ -55,70 +87,109 @@ describe("Validation integration — field-level details", () => {
     });
 
     it("reject invalid genre with details.genre", async () => {
-      const res = await testRequest.post("/api/books").send({
-        ...createBookDto(),
-        genre: "Misterio",
-      });
+      const res = await testRequest
+        .post("/api/books")
+        .set("Cookie", session.cookie)
+        .set("X-CSRF-TOKEN", session.csrfToken)
+        .send({
+          ...createBookDto(),
+          genre: "Misterio",
+        });
       expectValidationError(res);
       expect(res.body.details).toEqual({ genre: "Invalid genre" });
     });
 
     it("reject empty string title with details.title", async () => {
       const dto = createBookDto({ title: "" });
-      const res = await testRequest.post("/api/books").send(dto);
+      const res = await testRequest
+        .post("/api/books")
+        .set("Cookie", session.cookie)
+        .set("X-CSRF-TOKEN", session.csrfToken)
+        .send(dto);
       expectValidationError(res);
       expect(res.body.details).toHaveProperty("title");
     });
 
     it("reject empty string author with details.author", async () => {
       const dto = createBookDto({ author: "" });
-      const res = await testRequest.post("/api/books").send(dto);
+      const res = await testRequest
+        .post("/api/books")
+        .set("Cookie", session.cookie)
+        .set("X-CSRF-TOKEN", session.csrfToken)
+        .send(dto);
       expectValidationError(res);
       expect(res.body.details).toHaveProperty("author");
     });
 
     it("reject empty string genre with details.genre", async () => {
-      const res = await testRequest.post("/api/books").send({
-        ...createBookDto(),
-        genre: "",
-      });
+      const res = await testRequest
+        .post("/api/books")
+        .set("Cookie", session.cookie)
+        .set("X-CSRF-TOKEN", session.csrfToken)
+        .send({
+          ...createBookDto(),
+          genre: "",
+        });
       expectValidationError(res);
       expect(res.body.details).toEqual({ genre: "genre is required" });
     });
 
     it("reject empty string synopsis with details.synopsis", async () => {
       const dto = createBookDto({ synopsis: "" });
-      const res = await testRequest.post("/api/books").send(dto);
+      const res = await testRequest
+        .post("/api/books")
+        .set("Cookie", session.cookie)
+        .set("X-CSRF-TOKEN", session.csrfToken)
+        .send(dto);
       expectValidationError(res);
       expect(res.body.details).toHaveProperty("synopsis");
     });
 
     it("ignore extra fields and create successfully", async () => {
       const dto = createBookDto();
-      const res = await testRequest.post("/api/books").send({
-        ...dto,
-        unknownField: "should be ignored",
-      });
+      const res = await testRequest
+        .post("/api/books")
+        .set("Cookie", session.cookie)
+        .set("X-CSRF-TOKEN", session.csrfToken)
+        .send({
+          ...dto,
+          unknownField: "should be ignored",
+        });
       expect(res.status).toBe(201);
     });
   });
 
   describe("PATCH /api/books/:id — UpdateBookDto", () => {
+    let session: AuthSession;
     let bookId: string;
 
     beforeEach(async () => {
-      const res = await testRequest.post("/api/books").send(createBookDto());
+      await createAdminUser();
+      session = await loginAdmin();
+      const res = await testRequest
+        .post("/api/books")
+        .set("Cookie", session.cookie)
+        .set("X-CSRF-TOKEN", session.csrfToken)
+        .send(createBookDto());
       bookId = res.body._id as string;
     });
 
     it("reject empty body with details.body", async () => {
-      const res = await testRequest.patch(`/api/books/${bookId}`).send({});
+      const res = await testRequest
+        .patch(`/api/books/${bookId}`)
+        .set("Cookie", session.cookie)
+        .set("X-CSRF-TOKEN", session.csrfToken)
+        .send({});
       expectValidationError(res);
       expect(res.body.details).toEqual({ body: "Request body is missing" });
     });
 
     it("reject invalid genre with details.genre", async () => {
-      const res = await testRequest.patch(`/api/books/${bookId}`).send({ genre: "Invalid" });
+      const res = await testRequest
+        .patch(`/api/books/${bookId}`)
+        .set("Cookie", session.cookie)
+        .set("X-CSRF-TOKEN", session.csrfToken)
+        .send({ genre: "Invalid" });
       expectValidationError(res);
       expect(res.body.details).toEqual({ genre: "Invalid genre" });
     });
@@ -126,6 +197,8 @@ describe("Validation integration — field-level details", () => {
     it("ignore extra fields and update successfully", async () => {
       const res = await testRequest
         .patch(`/api/books/${bookId}`)
+        .set("Cookie", session.cookie)
+        .set("X-CSRF-TOKEN", session.csrfToken)
         .send({ title: "Updated", rogue: true });
       expect(res.status).toBe(200);
       expect(res.body.title).toBe("Updated");
@@ -135,6 +208,8 @@ describe("Validation integration — field-level details", () => {
     it("allow partial updates without triggering missing field errors", async () => {
       const res = await testRequest
         .patch(`/api/books/${bookId}`)
+        .set("Cookie", session.cookie)
+        .set("X-CSRF-TOKEN", session.csrfToken)
         .send({ title: "Only Title Changed" });
       expect(res.status).toBe(200);
       expect(res.body.title).toBe("Only Title Changed");
@@ -225,8 +300,18 @@ describe("Validation integration — field-level details", () => {
   });
 
   describe("DELETE /api/books/:id — ObjectId validation", () => {
+    let session: AuthSession;
+
+    beforeEach(async () => {
+      await createAdminUser();
+      session = await loginAdmin();
+    });
+
     it("reject invalid ObjectId format with 400", async () => {
-      const res = await testRequest.delete("/api/books/invalid");
+      const res = await testRequest
+        .delete("/api/books/invalid")
+        .set("Cookie", session.cookie)
+        .set("X-CSRF-TOKEN", session.csrfToken);
       expect(res.status).toBe(400);
       expect(res.body).toMatchObject({
         message: "Invalid ID",
@@ -236,8 +321,19 @@ describe("Validation integration — field-level details", () => {
   });
 
   describe("PATCH /api/books/:id — ObjectId validation", () => {
+    let session: AuthSession;
+
+    beforeEach(async () => {
+      await createAdminUser();
+      session = await loginAdmin();
+    });
+
     it("reject invalid ObjectId format with 400", async () => {
-      const res = await testRequest.patch("/api/books/not-valid").send({ title: "Test" });
+      const res = await testRequest
+        .patch("/api/books/not-valid")
+        .set("Cookie", session.cookie)
+        .set("X-CSRF-TOKEN", session.csrfToken)
+        .send({ title: "Test" });
       expect(res.status).toBe(400);
       expect(res.body).toMatchObject({
         message: "Invalid ID",
