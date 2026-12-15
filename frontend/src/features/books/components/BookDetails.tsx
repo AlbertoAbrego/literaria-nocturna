@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import type { Book } from "@/features/books/types";
+import { useAuth } from "@/features/auth/useAuth";
 
 function formatDate(value: string): string {
   return new Date(value).toLocaleDateString();
@@ -10,6 +11,8 @@ interface BookDetailsProps {
 }
 
 function BookDetails({ book }: BookDetailsProps) {
+  const { isAuthenticated } = useAuth();
+
   return (
     <article>
       <Link
@@ -23,12 +26,14 @@ function BookDetails({ book }: BookDetailsProps) {
           <span className="inline-block rounded-button border border-antique-gold/40 bg-antique-gold/10 px-3 py-1 text-xs tracking-wide text-antique-gold">
             {book.genre}
           </span>
-          <Link
-            to={`/books/${book._id}/edit`}
-            className="inline-block px-3 py-2 text-sm text-fog transition-colors duration-200 hover:bg-midnight hover:text-parchment"
-          >
-            Edit this volume
-          </Link>
+          {isAuthenticated && (
+            <Link
+              to={`/books/${book._id}/edit`}
+              className="inline-block px-3 py-2 text-sm text-fog transition-colors duration-200 hover:bg-midnight hover:text-parchment"
+            >
+              Edit this volume
+            </Link>
+          )}
         </div>
         <h1 className="mt-4 font-heading text-4xl text-parchment">{book.title}</h1>
         <p className="mt-2 text-fog">by {book.author}</p>

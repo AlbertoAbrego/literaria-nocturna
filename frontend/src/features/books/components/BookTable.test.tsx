@@ -93,4 +93,19 @@ describe("BookTable", () => {
       screen.getByRole("button", { name: "View details of Atlas of Forgotten Stars" }),
     ).toBeInTheDocument();
   });
+
+  it("hides delete actions from unauthenticated visitors", () => {
+    renderWithProviders(<BookTable books={createBookList(1)} />, { route: "/books" });
+
+    expect(screen.queryByRole("button", { name: /^delete /i })).not.toBeInTheDocument();
+  });
+
+  it("shows delete actions to administrators", () => {
+    renderWithProviders(<BookTable books={createBookList(1)} />, {
+      route: "/books",
+      authenticated: true,
+    });
+
+    expect(screen.getByRole("button", { name: /^delete /i })).toBeInTheDocument();
+  });
 });

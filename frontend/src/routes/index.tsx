@@ -4,6 +4,8 @@ import BooksPage from "@/pages/BooksPage";
 import BookDetailsPage from "@/pages/BookDetailsPage";
 import CreateBookPage from "@/pages/CreateBookPage";
 import EditBookPage from "@/pages/EditBookPage";
+import LoginPage from "@/pages/LoginPage";
+import RequireAuth from "@/features/auth/RequireAuth";
 
 const router = createBrowserRouter([
   {
@@ -19,16 +21,31 @@ const router = createBrowserRouter([
         element: <BooksPage />,
       },
       {
+        // Administrator-only: unauthenticated visitors are redirected to the
+        // login page by the supplementary frontend guard (the backend
+        // authorization on POST /api/books remains the real control).
         path: "books/create",
-        element: <CreateBookPage />,
+        element: (
+          <RequireAuth>
+            <CreateBookPage />
+          </RequireAuth>
+        ),
       },
       {
         path: "books/:id/edit",
-        element: <EditBookPage />,
+        element: (
+          <RequireAuth>
+            <EditBookPage />
+          </RequireAuth>
+        ),
       },
       {
         path: "books/:id",
         element: <BookDetailsPage />,
+      },
+      {
+        path: "auth/login",
+        element: <LoginPage />,
       },
     ],
   },

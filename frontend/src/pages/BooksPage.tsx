@@ -3,12 +3,14 @@ import { useRef } from "react";
 import { BookTable, FilterBar } from "@/features/books/components";
 import { useBookFilters } from "@/features/books/hooks/useBookFilters";
 import { useBooks } from "@/features/books/hooks/useBooks";
+import { useAuth } from "@/features/auth/useAuth";
 import PageContainer from "@/shared/components/layout/PageContainer";
 import { Pagination } from "@/shared/components/ui";
 
 function BooksPage() {
   const filters = useBookFilters();
   const { data, isLoading, isError, error, refetch } = useBooks(filters.queryParams);
+  const { isAuthenticated } = useAuth();
   const activeFilterCount = Object.keys(filters.queryParams).length;
   const location = useLocation();
 
@@ -36,12 +38,14 @@ function BooksPage() {
     <PageContainer>
       <header className="mb-8 flex items-center justify-between gap-4">
         <h1 className="font-heading text-3xl text-parchment">Catalog</h1>
-        <Link
-          to="/books/create"
-          className="rounded-button bg-antique-gold px-4 py-2 text-sm font-medium text-obsidian transition-colors duration-200 hover:bg-burnished-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-antique-gold"
-        >
-          Create Book
-        </Link>
+        {isAuthenticated && (
+          <Link
+            to="/books/create"
+            className="rounded-button bg-antique-gold px-4 py-2 text-sm font-medium text-obsidian transition-colors duration-200 hover:bg-burnished-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-antique-gold"
+          >
+            Create Book
+          </Link>
+        )}
       </header>
 
       <div className="mb-8">
