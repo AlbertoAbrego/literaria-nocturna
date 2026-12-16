@@ -135,6 +135,12 @@ export default defineConfig({
           reuseExistingServer: !isCI,
           env: {
             RATE_LIMIT_MAX: "10000",
+            // Story 50: the authenticated-admin fixture logs in per test, which
+            // would exhaust the default 20-attempt login window within a single
+            // suite run. Same pattern as RATE_LIMIT_MAX: test-only override for
+            // the Playwright-started dev server; dotenv does not override
+            // existing process env, so this wins over backend/.env.
+            AUTH_LOGIN_RATE_LIMIT_MAX: "10000",
           },
         },
         {

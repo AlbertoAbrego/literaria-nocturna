@@ -1,4 +1,7 @@
-import { test, expect } from "../fixtures/test-fixtures";
+// Story 50: every test opens the /books/create route behind RequireAuth, so
+// the suite runs with the authenticated-admin fixtures; API cleanup uses the
+// same session.
+import { test, expect } from "../fixtures/auth-fixtures";
 import { gotoCatalog, gotoCreateBook } from "../helpers/navigation";
 import { expectFieldError, expectFormErrorAlert } from "../helpers/assertions";
 import { matchBooksApi } from "../helpers/api";
@@ -8,15 +11,15 @@ import { createUniqueBookData } from "../fixtures/test-data";
 test.describe("Create Book Validation Errors", () => {
   let createdBookIds: string[] = [];
 
-  test.afterEach(async ({ request }) => {
+  test.afterEach(async ({ authenticatedRequest }) => {
     for (const id of createdBookIds) {
-      await request.delete(`/api/books/${id}`);
+      await authenticatedRequest.delete(`/api/books/${id}`);
     }
     createdBookIds = [];
   });
 
   test("TC-H37-001: submitting an empty form shows all required-field errors", async ({
-    page,
+    authenticatedPage: page,
   }) => {
     await gotoCreateBook(page);
 
@@ -31,7 +34,7 @@ test.describe("Create Book Validation Errors", () => {
   });
 
   test("TC-H37-002: missing title shows only the title error", async ({
-    page,
+    authenticatedPage: page,
   }) => {
     await gotoCreateBook(page);
 
@@ -51,7 +54,7 @@ test.describe("Create Book Validation Errors", () => {
   });
 
   test("TC-H37-004: server validation error renders under the field", async ({
-    page,
+    authenticatedPage: page,
   }) => {
     await gotoCreateBook(page);
 
@@ -90,7 +93,7 @@ test.describe("Create Book Validation Errors", () => {
   });
 
   test("TC-H37-005: duplicate book shows a conflict and is not created", async ({
-    page,
+    authenticatedPage: page,
   }) => {
     const book = createUniqueBookData();
 
@@ -117,7 +120,7 @@ test.describe("Create Book Validation Errors", () => {
   });
 
   test("TC-H37-014: server failure shows an error and preserves the form data", async ({
-    page,
+    authenticatedPage: page,
   }) => {
     await gotoCreateBook(page);
 

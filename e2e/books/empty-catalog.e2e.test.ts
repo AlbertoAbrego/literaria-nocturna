@@ -1,4 +1,7 @@
-import { test, expect } from "../fixtures/test-fixtures";
+// Story 50: deleteAllBooks issues protected DELETE requests, so the suite
+// runs with the authenticated-admin fixtures. The suite already skips in
+// staging before any fixture resolves, so no login is attempted there.
+import { test, expect } from "../fixtures/auth-fixtures";
 import { gotoCatalog } from "../helpers/navigation";
 import { deleteAllBooks } from "../helpers/api";
 import { isStagingE2E } from "../helpers/env";
@@ -13,8 +16,8 @@ test.describe("Empty Catalog", () => {
     "Destructive against shared staging data; local-only (Story 42)",
   );
 
-  test.beforeEach(async ({ request }) => {
-    await deleteAllBooks(request);
+  test.beforeEach(async ({ authenticatedRequest }) => {
+    await deleteAllBooks(authenticatedRequest);
   });
 
   test("TC-H36-011: empty catalog shows empty state", async ({ page }) => {

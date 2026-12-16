@@ -4,6 +4,7 @@ import { randomBytes } from "node:crypto";
 import { MongoClient } from "mongodb";
 import { getApiBaseURL, getBaseURL } from "./helpers/config";
 import { isStagingE2E, loadEnvFile } from "./helpers/env";
+import { ensureE2EAdmin } from "./helpers/admin";
 
 export const RUN_ID_PATH = resolve(".e2e-run-id");
 
@@ -213,4 +214,10 @@ export default async function globalSetup(): Promise<void> {
 
   await client.close();
   console.log("[E2E Global Setup] Disconnected from MongoDB");
+
+  // Story 50: provision the E2E administrator so the authenticated fixtures
+  // can log in from the first test onward. Idempotent upsert against the
+  // same backend/.env database the seeding above used; non-staging only
+  // (staging has no database access by design).
+  await ensureE2EAdmin();
 }

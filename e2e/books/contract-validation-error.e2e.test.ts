@@ -1,4 +1,8 @@
-import { test, expect } from "../fixtures/test-fixtures";
+// Story 50: the contract test opens the /books/create route behind RequireAuth,
+// so the suite runs with the authenticated-admin fixtures. No cleanup is
+// needed: the mutated request is rejected by backend validation and no book
+// is created.
+import { test, expect } from "../fixtures/auth-fixtures";
 import { gotoCreateBook } from "../helpers/navigation";
 import { expectFieldError } from "../helpers/assertions";
 import {
@@ -18,7 +22,7 @@ import { createUniqueBookData } from "../fixtures/test-data";
 
 test.describe("API/UI Contract Validation", () => {
   test("TC-H39-004: invalid genre keeps the validation error contract", async ({
-    page,
+    authenticatedPage: page,
   }) => {
     const bookData = createUniqueBookData();
 

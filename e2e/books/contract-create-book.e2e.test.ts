@@ -1,4 +1,7 @@
-import { test, expect } from "../fixtures/test-fixtures";
+// Story 50: the contract test submits through the /books/create route behind
+// RequireAuth, so the suite runs with the authenticated-admin fixtures; API
+// cleanup uses the same session.
+import { test, expect } from "../fixtures/auth-fixtures";
 import { gotoCreateBook } from "../helpers/navigation";
 import {
   expectRequestMatches,
@@ -16,15 +19,15 @@ import { createUniqueBookData } from "../fixtures/test-data";
 test.describe("API/UI Contract Validation", () => {
   let createdBookIds: string[] = [];
 
-  test.afterEach(async ({ request }) => {
+  test.afterEach(async ({ authenticatedRequest }) => {
     for (const id of createdBookIds) {
-      await request.delete(`/api/books/${id}`);
+      await authenticatedRequest.delete(`/api/books/${id}`);
     }
     createdBookIds = [];
   });
 
   test("TC-H39-002: create request and response keep the book contract", async ({
-    page,
+    authenticatedPage: page,
   }) => {
     const bookData = createUniqueBookData();
 

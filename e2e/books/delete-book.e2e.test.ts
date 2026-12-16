@@ -1,4 +1,8 @@
-import { test, expect } from "../fixtures/test-fixtures";
+// Story 50: the delete journey creates through the protected form and clicks
+// the DeleteBookButton that only renders for an authenticated session, so the
+// suite runs with the authenticated-admin fixtures; API cleanup uses the same
+// session.
+import { test, expect } from "../fixtures/auth-fixtures";
 import { gotoCreateBook } from "../helpers/navigation";
 import { matchBooksApi } from "../helpers/api";
 import { createUniqueBookData } from "../fixtures/test-data";
@@ -6,9 +10,9 @@ import { createUniqueBookData } from "../fixtures/test-data";
 test.describe("Delete Book Journey", () => {
   let createdBookIds: string[] = [];
 
-  test.afterEach(async ({ request }) => {
+  test.afterEach(async ({ authenticatedRequest }) => {
     for (const id of createdBookIds) {
-      await request.delete(`/api/books/${id}`);
+      await authenticatedRequest.delete(`/api/books/${id}`);
     }
     createdBookIds = [];
   });
@@ -18,7 +22,7 @@ test.describe("Delete Book Journey", () => {
     {
       tag: "@cross-browser",
     },
-    async ({ page }) => {
+    async ({ authenticatedPage: page }) => {
       const bookData = createUniqueBookData();
 
       await gotoCreateBook(page);
@@ -81,7 +85,7 @@ test.describe("Delete Book Journey", () => {
   );
 
   test("TC-H36-010: deleted book shows not found on Details", async ({
-    page,
+    authenticatedPage: page,
   }) => {
     const bookData = createUniqueBookData();
 

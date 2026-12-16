@@ -1,4 +1,7 @@
-import { test, expect } from "../fixtures/test-fixtures";
+// Story 50: the create journey fills the /books/create form behind
+// RequireAuth, so the suite runs with the authenticated-admin fixtures; API
+// cleanup uses the same session.
+import { test, expect } from "../fixtures/auth-fixtures";
 import { gotoCreateBook } from "../helpers/navigation";
 import { matchBooksApi } from "../helpers/api";
 import { createUniqueBookData } from "../fixtures/test-data";
@@ -6,9 +9,9 @@ import { createUniqueBookData } from "../fixtures/test-data";
 test.describe("Create Book Journey", () => {
   let createdBookIds: string[] = [];
 
-  test.afterEach(async ({ request }) => {
+  test.afterEach(async ({ authenticatedRequest }) => {
     for (const id of createdBookIds) {
-      await request.delete(`/api/books/${id}`);
+      await authenticatedRequest.delete(`/api/books/${id}`);
     }
     createdBookIds = [];
   });
@@ -18,7 +21,7 @@ test.describe("Create Book Journey", () => {
     {
       tag: "@cross-browser",
     },
-    async ({ page }) => {
+    async ({ authenticatedPage: page }) => {
       const bookData = createUniqueBookData();
 
       await gotoCreateBook(page);
@@ -58,7 +61,7 @@ test.describe("Create Book Journey", () => {
   );
 
   test("TC-H36-006: created book is accessible via Details", async ({
-    page,
+    authenticatedPage: page,
   }) => {
     const bookData = createUniqueBookData();
 

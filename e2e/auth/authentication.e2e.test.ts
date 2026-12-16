@@ -2,17 +2,16 @@ import type { Page, Response } from "@playwright/test";
 import { test, expect } from "../fixtures/test-fixtures";
 import { isStagingE2E } from "../helpers/env";
 import { gotoCatalog } from "../helpers/navigation";
-import {
-  E2E_ADMIN_EMAIL,
-  E2E_ADMIN_PASSWORD,
-  ensureE2EAdmin,
-} from "../helpers/admin";
+import { E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD } from "../helpers/admin";
 
 // Story 49: frontend authentication experience. Covers the anonymous
 // experience (public catalog, admin-route redirect, form validation, invalid
 // credentials) everywhere, and the session journeys (login, restoration,
 // logout) locally — those need the bootstrapped administrator, which staging
 // cannot provide (no database access by design).
+//
+// Story 50: administrator provisioning moved to e2e/global-setup.ts, which
+// runs before every suite; the local beforeAll upsert from Story 49 is gone.
 function waitForLoginResponse(page: Page): Promise<Response> {
   return page.waitForResponse(
     (response) =>
@@ -38,12 +37,6 @@ async function loginAsAdmin(page: Page): Promise<void> {
 }
 
 test.describe("Authentication Experience", () => {
-  test.beforeAll(async () => {
-    if (!isStagingE2E()) {
-      await ensureE2EAdmin();
-    }
-  });
-
   test("TC-H49-001: catalog stays fully usable without a session", async ({
     page,
   }) => {
