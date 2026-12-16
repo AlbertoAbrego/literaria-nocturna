@@ -1,43 +1,35 @@
 import { readFileSync } from "node:fs";
-import { APIRequestContext, request as pwRequest } from "@playwright/test";
+import { resolve } from "node:path";
+import { MongoClient } from "mongodb";
 import { RUN_ID_PATH } from "./global-setup";
-import { getApiBaseURL } from "./helpers/config";
-import { isStagingE2E } from "./helpers/env";
+import { isStagingE2E, loadEnvFile } from "./helpers/env";
 
-async function deleteRunBooks(
-  api: APIRequestContext,
-  runId: string,
-): Promise<number> {
-  try {
-    const response = await api.get("/api/books?limit=100");
-    if (!response.ok()) {
-      const errorBody = await response.text().catch(() => "unknown");
-      console.warn(
-        `[E2E Global Teardown] Failed to fetch books for cleanup: ${response.status()} ${response.statusText()} - ${errorBody}`,
-      );
-      return 0;
-    }
-    const body = (await response.json()) as {
-      data: Array<{ _id: string; title: string }>;
-    };
-    const runPrefix = `E2E:${runId}:`;
-    const runBooks = body.data.filter((b) => b.title.startsWith(runPrefix));
-
-    let deleted = 0;
-    for (const book of runBooks) {
-      const del = await api.delete(`/api/books/${book._id}`);
-      if (del.ok() || del.status() === 404) {
-        deleted++;
-      } else {
-        console.warn(
-          `[E2E Global Teardown] Failed to delete book ${book._id}: ${del.status()}`,
-        );
-      }
-    }
-    return deleted;
-  } catch (err) {
-    console.warn(`[E2E Global Teardown] Error during cleanup: ${err}`);
+// Story 50: cleanup goes through MongoDB directly instead of anonymous
+// DELETE /api/books/:id. After Story 48 those endpoints require an
+// authenticated administrator session and a valid CSRF token, so an
+// unauthenticated teardown would silently fail with 401 and leave run-scoped
+// books behind. Direct database deletion matches how global setup seeds the
+// reference books and needs no session machinery.
+async function deleteRunBooksViaMongo(runId: string): Promise<number> {
+  const env = loadEnvFile(resolve("backend/.env"));
+  const mongodbUri = env.MONGODB_URI;
+  if (!mongodbUri) {
+    console.warn(
+      "[E2E Global Teardown] MONGODB_URI not configured; skipping cleanup",
+    );
     return 0;
+  }
+
+  const client = new MongoClient(mongodbUri);
+  await client.connect();
+  try {
+    const result = await client
+      .db()
+      .collection("books")
+      .deleteMany({ title: { $regex: `^E2E:${runId}:` } });
+    return result.deletedCount;
+  } finally {
+    await client.close();
   }
 }
 
@@ -58,21 +50,21 @@ export default async function globalTeardown(): Promise<void> {
     return;
   }
 
-  if (isStaging && !process.env.E2E_RUN_ID) {
-    console.error(
-      "[E2E Global Teardown] REFUSING to clean staging without explicit run ID",
+  if (isStaging) {
+    // Staging has no database access by design; the deployed API rejects
+    // anonymous DELETE requests (Story 48), so there is nothing safe to call.
+    console.log(
+      `[E2E Global Teardown] Staging mode: skipping database cleanup for run ${runId}`,
     );
     return;
   }
 
-  console.log(
-    `[E2E Global Teardown] Cleaning up run ${runId} (staging: ${isStaging})`,
-  );
+  console.log(`[E2E Global Teardown] Cleaning up run ${runId}`);
 
-  const apiBase = getApiBaseURL();
-  const api = await pwRequest.newContext({ baseURL: apiBase });
-  const deleted = await deleteRunBooks(api, runId);
-  await api.dispose();
-
-  console.log(`[E2E Global Teardown] Deleted ${deleted} test-owned books`);
+  try {
+    const deleted = await deleteRunBooksViaMongo(runId);
+    console.log(`[E2E Global Teardown] Deleted ${deleted} test-owned books`);
+  } catch (err) {
+    console.warn(`[E2E Global Teardown] Error during cleanup: ${err}`);
+  }
 }

@@ -1,4 +1,7 @@
-import { test, expect, type Page } from "../fixtures/test-fixtures";
+// Story 50: every test creates through the protected form and opens the
+// /books/:id/edit route behind RequireAuth, so the suite runs with the
+// authenticated-admin fixtures; API cleanup uses the same session.
+import { test, expect, type Page } from "../fixtures/auth-fixtures";
 import { gotoCreateBook } from "../helpers/navigation";
 import { expectFieldError, expectFormErrorAlert } from "../helpers/assertions";
 import { matchBooksApi } from "../helpers/api";
@@ -25,15 +28,15 @@ async function createAndOpenEditForm(
 test.describe("Edit Book Validation Errors", () => {
   let createdBookIds: string[] = [];
 
-  test.afterEach(async ({ request }) => {
+  test.afterEach(async ({ authenticatedRequest }) => {
     for (const id of createdBookIds) {
-      await request.delete(`/api/books/${id}`);
+      await authenticatedRequest.delete(`/api/books/${id}`);
     }
     createdBookIds = [];
   });
 
   test("TC-H37-006: clearing the title shows the required error", async ({
-    page,
+    authenticatedPage: page,
   }) => {
     const book = createUniqueBookData();
     const id = await createAndOpenEditForm(page, book);
@@ -48,7 +51,7 @@ test.describe("Edit Book Validation Errors", () => {
   });
 
   test("TC-H37-007: clearing the genre shows the selection error", async ({
-    page,
+    authenticatedPage: page,
   }) => {
     const book = createUniqueBookData();
     const id = await createAndOpenEditForm(page, book);
@@ -63,7 +66,7 @@ test.describe("Edit Book Validation Errors", () => {
   });
 
   test("TC-H37-008: server validation error renders under the field and preserves the book", async ({
-    page,
+    authenticatedPage: page,
   }) => {
     const book = createUniqueBookData();
     const id = await createAndOpenEditForm(page, book);
@@ -105,7 +108,7 @@ test.describe("Edit Book Validation Errors", () => {
   });
 
   test("TC-H37-009: duplicate conflict on edit keeps the original book", async ({
-    page,
+    authenticatedPage: page,
   }) => {
     const originalA = createUniqueBookData({ author: "Primary Author" });
     const originalB = createUniqueBookData({ author: "Secondary Author" });
@@ -134,7 +137,7 @@ test.describe("Edit Book Validation Errors", () => {
   });
 
   test("TC-H37-015: server failure shows an error and preserves the form data", async ({
-    page,
+    authenticatedPage: page,
   }) => {
     const book = createUniqueBookData();
     const id = await createAndOpenEditForm(page, book);

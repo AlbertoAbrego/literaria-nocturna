@@ -1,4 +1,7 @@
-import { test, expect } from "../fixtures/test-fixtures";
+// Story 50: seeding and cleanup call protected POST/DELETE endpoints, so the
+// suite runs with the authenticated-admin fixtures. Catalog reads themselves
+// stay anonymous (`page`) — GET /api/books is public.
+import { test, expect } from "../fixtures/auth-fixtures";
 import { gotoCatalog } from "../helpers/navigation";
 import { matchBooksApi } from "../helpers/api";
 import {
@@ -18,14 +21,14 @@ test.describe("Catalog Journey", () => {
   // or extra rows cannot shift the target (Story 43).
   let firstBookTitle = "";
 
-  test.afterEach(async ({ request }) => {
+  test.afterEach(async ({ authenticatedRequest }) => {
     for (const id of createdBookIds) {
-      await request.delete(`/api/books/${id}`);
+      await authenticatedRequest.delete(`/api/books/${id}`);
     }
     createdBookIds = [];
   });
 
-  test.beforeEach(async ({ request }) => {
+  test.beforeEach(async ({ authenticatedRequest }) => {
     filterTag = `CATALOG_TEST_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
     const titles: string[] = [];
     for (let i = 0; i < 3; i++) {
@@ -33,7 +36,9 @@ test.describe("Catalog Journey", () => {
         title: generateUniqueTitle(`${filterTag}_${i + 1}`),
       });
       titles.push(bookData.title);
-      const response = await request.post("/api/books", { data: bookData });
+      const response = await authenticatedRequest.post("/api/books", {
+        data: bookData,
+      });
       const body = (await response.json()) as { _id: string };
       createdBookIds.push(body._id);
     }

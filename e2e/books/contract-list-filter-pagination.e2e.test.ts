@@ -1,4 +1,6 @@
-import { test, expect } from "../fixtures/test-fixtures";
+// Story 50: seeding and cleanup call protected POST/DELETE endpoints, so the
+// suite runs with the authenticated-admin fixtures.
+import { test, expect } from "../fixtures/auth-fixtures";
 import { gotoCatalog } from "../helpers/navigation";
 import {
   expectRequestMatches,
@@ -22,11 +24,11 @@ test.describe("API/UI Contract Validation", () => {
   let createdBookIds: string[] = [];
   let titleFilter = "";
 
-  test.beforeEach(async ({ request }) => {
+  test.beforeEach(async ({ authenticatedRequest }) => {
     titleFilter = `E2E:${getE2ERunId()}:${TITLE_TOKEN}`;
 
     for (let i = 0; i < SEED_COUNT; i++) {
-      const response = await request.post("/api/books", {
+      const response = await authenticatedRequest.post("/api/books", {
         data: {
           title: generateUniqueTitle(`${TITLE_TOKEN}_${i + 1}`),
           author: "Contract Pagination Author",
@@ -40,9 +42,9 @@ test.describe("API/UI Contract Validation", () => {
     }
   });
 
-  test.afterEach(async ({ request }) => {
+  test.afterEach(async ({ authenticatedRequest }) => {
     for (const id of createdBookIds) {
-      await request.delete(`/api/books/${id}`);
+      await authenticatedRequest.delete(`/api/books/${id}`);
     }
     createdBookIds = [];
   });

@@ -1,4 +1,6 @@
-import { test, expect } from "../fixtures/test-fixtures";
+// Story 50: seeding and cleanup call protected POST/DELETE endpoints, so the
+// suite runs with the authenticated-admin fixtures.
+import { test, expect } from "../fixtures/auth-fixtures";
 import { gotoCatalog } from "../helpers/navigation";
 import { expectBookDetails } from "../helpers/assertions";
 import {
@@ -19,17 +21,19 @@ test.describe("API/UI Contract Validation", () => {
   let createdBookId: string | null = null;
   let bookData!: UniqueBookData;
 
-  test.beforeEach(async ({ request }) => {
+  test.beforeEach(async ({ authenticatedRequest }) => {
     bookData = createUniqueBookData();
-    const response = await request.post("/api/books", { data: bookData });
+    const response = await authenticatedRequest.post("/api/books", {
+      data: bookData,
+    });
     expect(response.ok()).toBeTruthy();
     const body = (await response.json()) as { _id: string };
     createdBookId = body._id;
   });
 
-  test.afterEach(async ({ request }) => {
+  test.afterEach(async ({ authenticatedRequest }) => {
     if (createdBookId) {
-      await request.delete(`/api/books/${createdBookId}`);
+      await authenticatedRequest.delete(`/api/books/${createdBookId}`);
       createdBookId = null;
     }
   });

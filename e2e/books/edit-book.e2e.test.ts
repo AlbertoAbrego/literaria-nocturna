@@ -1,4 +1,7 @@
-import { test, expect } from "../fixtures/test-fixtures";
+// Story 50: the edit journey creates, opens, and patches books through UI
+// routes gated by RequireAuth, so the suite runs with the authenticated-admin
+// fixtures; API cleanup uses the same session.
+import { test, expect } from "../fixtures/auth-fixtures";
 import { gotoCreateBook } from "../helpers/navigation";
 import { matchBooksApi } from "../helpers/api";
 import { createUniqueBookData } from "../fixtures/test-data";
@@ -6,9 +9,9 @@ import { createUniqueBookData } from "../fixtures/test-data";
 test.describe("Edit Book Journey", () => {
   let createdBookIds: string[] = [];
 
-  test.afterEach(async ({ request }) => {
+  test.afterEach(async ({ authenticatedRequest }) => {
     for (const id of createdBookIds) {
-      await request.delete(`/api/books/${id}`);
+      await authenticatedRequest.delete(`/api/books/${id}`);
     }
     createdBookIds = [];
   });
@@ -18,7 +21,7 @@ test.describe("Edit Book Journey", () => {
     {
       tag: "@cross-browser",
     },
-    async ({ page }) => {
+    async ({ authenticatedPage: page }) => {
       const original = createUniqueBookData();
       const updatedTitle = `${original.title} Updated`;
 
@@ -99,7 +102,9 @@ test.describe("Edit Book Journey", () => {
     },
   );
 
-  test("TC-H36-008: updated book reflects in Catalog", async ({ page }) => {
+  test("TC-H36-008: updated book reflects in Catalog", async ({
+    authenticatedPage: page,
+  }) => {
     const original = createUniqueBookData();
     const updatedTitle = `${original.title} Updated`;
 

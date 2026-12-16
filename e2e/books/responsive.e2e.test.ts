@@ -1,9 +1,14 @@
+// Story 50: seeding and cleanup call protected POST/DELETE endpoints, so the
+// suite runs with the authenticated-admin fixtures. Tests that only read the
+// public catalog keep the anonymous `page`; the create-form and delete-modal
+// tests switch to `authenticatedPage` because those routes and controls are
+// gated on an active session.
 import {
   test,
   expect,
   type Page,
   type APIRequestContext,
-} from "../fixtures/test-fixtures";
+} from "../fixtures/auth-fixtures";
 import { gotoCatalog, gotoCreateBook } from "../helpers/navigation";
 import { matchBooksApi } from "../helpers/api";
 import {
@@ -35,9 +40,9 @@ test.describe("Responsive Layout", () => {
   let createdBookIds: string[] = [];
   let filterTag = "";
 
-  test.afterEach(async ({ request }) => {
+  test.afterEach(async ({ authenticatedRequest }) => {
     for (const id of createdBookIds) {
-      await request.delete(`/api/books/${id}`);
+      await authenticatedRequest.delete(`/api/books/${id}`);
     }
     createdBookIds = [];
   });
@@ -142,7 +147,7 @@ test.describe("Responsive Layout", () => {
   test(
     "TC-H40-004: catalog table scrolls horizontally on mobile and fits at sm",
     { tag: "@responsive" },
-    async ({ page, request }) => {
+    async ({ page, authenticatedRequest }) => {
       const viewport = viewportOf(page);
       // The tablet branch asserts the table fits (no horizontal scroll) at
       // 768px, so the row's cells must keep the table's min-content width
@@ -155,7 +160,9 @@ test.describe("Responsive Layout", () => {
         title: `E2E:${getE2ERunId()}: ${tableTag}`,
         synopsis: "Scroll.",
       });
-      const response = await request.post("/api/books", { data: bookData });
+      const response = await authenticatedRequest.post("/api/books", {
+        data: bookData,
+      });
       const body = (await response.json()) as { _id: string };
       createdBookIds.push(body._id);
 
@@ -213,10 +220,10 @@ test.describe("Responsive Layout", () => {
   test(
     "TC-H40-005: details metadata switches from one column to two at sm and the back link is tappable",
     { tag: "@responsive" },
-    async ({ page, request }) => {
+    async ({ page, authenticatedRequest }) => {
       const viewport = viewportOf(page);
       const bookData = createUniqueBookData();
-      const bookId = await createBook(request, bookData);
+      const bookId = await createBook(authenticatedRequest, bookData);
 
       await page.goto(`/books/${bookId}`);
       await expect(
@@ -263,7 +270,8 @@ test.describe("Responsive Layout", () => {
   test(
     "TC-H40-006: create form is fully usable with visible validation errors",
     { tag: "@responsive" },
-    async ({ page, request }) => {
+    async ({ authenticatedPage }) => {
+      const page = authenticatedPage;
       const viewport = viewportOf(page);
       const bookData = createUniqueBookData();
 
@@ -318,10 +326,11 @@ test.describe("Responsive Layout", () => {
   test(
     "TC-H40-007: delete modal is centered, buttons are tappable, and focus is trapped",
     { tag: "@responsive" },
-    async ({ page, request }) => {
+    async ({ authenticatedPage, authenticatedRequest }) => {
+      const page = authenticatedPage;
       const viewport = viewportOf(page);
       const bookData = createUniqueBookData();
-      await createBook(request, { title: bookData.title });
+      await createBook(authenticatedRequest, { title: bookData.title });
 
       await gotoCatalog(page);
       const filterResponse = page.waitForResponse(isBooksGet);
@@ -383,10 +392,10 @@ test.describe("Responsive Layout", () => {
   test(
     "TC-H40-008: pagination controls are reachable, sized for touch, and navigate across pages",
     { tag: "@responsive" },
-    async ({ page, request }) => {
+    async ({ page, authenticatedRequest }) => {
       const viewport = viewportOf(page);
       for (let i = 1; i <= 11; i++) {
-        await createBook(request, {
+        await createBook(authenticatedRequest, {
           title: generateUniqueTitle(`${filterTag}_${i}`),
         });
       }
