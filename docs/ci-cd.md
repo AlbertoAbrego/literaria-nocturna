@@ -82,11 +82,11 @@ Checkout → Setup Node.js 22 → npm ci → ESLint → Contract Check → Build
 
 ### Triggers
 
-| Event               | Branch | Notes                                          |
-| ------------------- | ------ | ---------------------------------------------- |
-| `schedule`          | —      | Nightly at 06:17 UTC                           |
-| `push`              | `main` | Full matrix on every merge to main             |
-| `workflow_dispatch` | —      | Manual trigger                                 |
+| Event               | Branch | Notes                              |
+| ------------------- | ------ | ---------------------------------- |
+| `schedule`          | —      | Nightly at 06:17 UTC               |
+| `push`              | `main` | Full matrix on every merge to main |
+| `workflow_dispatch` | —      | Manual trigger                     |
 
 There is intentionally **no `pull_request` trigger** — the extended matrix only runs on schedule and on pushes to `main`.
 
@@ -94,11 +94,11 @@ There is intentionally **no `pull_request` trigger** — the extended matrix onl
 
 The workflow runs three jobs, each with its own MongoDB service container (`mongo:7`):
 
-| Job                    | Projects executed                        | Matrix                          |
-| ---------------------- | ---------------------------------------- | ------------------------------- |
-| `e2e-chromium-desktop` | `chromium`, `chromium-isolated`          | Single run (Tier 1 baseline)   |
-| `e2e-cross-browser`    | `firefox-desktop`, `webkit-desktop`      | `fail-fast: false` (Tier 2)    |
-| `e2e-responsive`       | `chromium-mobile`, `chromium-tablet`     | `fail-fast: false` (Tier 2)    |
+| Job                    | Projects executed                    | Matrix                       |
+| ---------------------- | ------------------------------------ | ---------------------------- |
+| `e2e-chromium-desktop` | `chromium`, `chromium-isolated`      | Single run (Tier 1 baseline) |
+| `e2e-cross-browser`    | `firefox-desktop`, `webkit-desktop`  | `fail-fast: false` (Tier 2)  |
+| `e2e-responsive`       | `chromium-mobile`, `chromium-tablet` | `fail-fast: false` (Tier 2)  |
 
 Extended-matrix jobs set `E2E_EXTENDED_MATRIX=1` so the Playwright config
 includes the Firefox, WebKit, and viewport projects.
@@ -187,12 +187,12 @@ gh workflow run e2e-ci.yml
 
 ## Environment Requirements
 
-| Requirement           | Backend                       | Frontend             | E2E                                      |
-| --------------------- | ----------------------------- | -------------------- | ---------------------------------------- |
-| Node.js               | 22                            | 22                   | 22                                       |
-| npm                   | 10+                           | 10+                  | 10+                                      |
-| External services     | None (mongodb-memory-server)  | None (MSW mocks API) | MongoDB service container (mongo:7)      |
-| Environment variables | None (tests use in-memory DB) | None (tests use MSW) | `backend/.env` created by workflow       |
+| Requirement           | Backend                       | Frontend             | E2E                                 |
+| --------------------- | ----------------------------- | -------------------- | ----------------------------------- |
+| Node.js               | 22                            | 22                   | 22                                  |
+| npm                   | 10+                           | 10+                  | 10+                                 |
+| External services     | None (mongodb-memory-server)  | None (MSW mocks API) | MongoDB service container (mongo:7) |
+| Environment variables | None (tests use in-memory DB) | None (tests use MSW) | `backend/.env` created by workflow  |
 
 The backend and frontend pipelines are fully self-contained — no secrets,
 databases, or external APIs required. The E2E pipeline provisions its own

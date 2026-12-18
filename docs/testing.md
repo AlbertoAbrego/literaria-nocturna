@@ -605,11 +605,11 @@ test.describe("Create Book Journey", () => {
 `e2e/fixtures/test-fixtures.ts` with three test-scoped fixtures that share a
 single real backend login per test:
 
-| Fixture               | Responsibility                                                                                                          |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `adminSession`        | Logs in through `POST /api/auth/login` and holds the session cookies plus CSRF token. Skipped on staging (no database access by design). |
-| `authenticatedRequest`| An `APIRequestContext` bound to the backend URL with the session cookie and `X-CSRF-TOKEN` header, for protected `POST` / `PATCH` / `DELETE` book operations. |
-| `authenticatedPage`   | A browser `Page` with the session cookie injected; navigates to `/books` so the real `AuthProvider` mounts and restores the session via `GET /api/auth/me`, after which UI mutations carry the CSRF header automatically. |
+| Fixture                | Responsibility                                                                                                                                                                                                            |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `adminSession`         | Logs in through `POST /api/auth/login` and holds the session cookies plus CSRF token. Skipped on staging (no database access by design).                                                                                  |
+| `authenticatedRequest` | An `APIRequestContext` bound to the backend URL with the session cookie and `X-CSRF-TOKEN` header, for protected `POST` / `PATCH` / `DELETE` book operations.                                                             |
+| `authenticatedPage`    | A browser `Page` with the session cookie injected; navigates to `/books` so the real `AuthProvider` mounts and restores the session via `GET /api/auth/me`, after which UI mutations carry the CSRF header automatically. |
 
 Login lifecycle tests (successful login, invalid credentials, redirect,
 session restoration, logout) must **not** use these fixtures: they start with
@@ -624,12 +624,12 @@ token, valid token).
 
 E2E tests fall into four categories with distinct responsibilities:
 
-| Category                          | Files                                                     | What it verifies                                                                 |
-| --------------------------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Anonymous public catalog          | `books/catalog.e2e.test.ts`, details, contract tests      | Browsing, search, filtering, pagination work without a session.                   |
-| Authenticated administrator       | `books/create-book.e2e.test.ts`, edit, delete, recovery   | Book management journeys run as an administrator via `authenticatedPage`/`authenticatedRequest`. |
-| Authentication lifecycle          | `auth/authentication.e2e.test.ts` (TC-H49-001…007)       | Login form behavior, invalid credentials, session restoration across reload, logout re-protection, anonymous redirect to login. |
-| Authorization & CSRF regression   | `auth/security-regression.e2e.test.ts` (TC-H50-001…009)  | HTTP contract boundaries: anonymous writes return 401, missing/invalid CSRF returns 403, logout invalidates the session, public reads stay accessible. |
+| Category                        | Files                                                   | What it verifies                                                                                                                                       |
+| ------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Anonymous public catalog        | `books/catalog.e2e.test.ts`, details, contract tests    | Browsing, search, filtering, pagination work without a session.                                                                                        |
+| Authenticated administrator     | `books/create-book.e2e.test.ts`, edit, delete, recovery | Book management journeys run as an administrator via `authenticatedPage`/`authenticatedRequest`.                                                       |
+| Authentication lifecycle        | `auth/authentication.e2e.test.ts` (TC-H49-001…007)      | Login form behavior, invalid credentials, session restoration across reload, logout re-protection, anonymous redirect to login.                        |
+| Authorization & CSRF regression | `auth/security-regression.e2e.test.ts` (TC-H50-001…009) | HTTP contract boundaries: anonymous writes return 401, missing/invalid CSRF returns 403, logout invalidates the session, public reads stay accessible. |
 
 ### Helpers
 

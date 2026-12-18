@@ -16,21 +16,21 @@ Each test references its story test case ID (TC-*).
 
 ### Health Module
 
-| Test Case | Description                                           | Status |
-| --------- | ----------------------------------------------------- | ------ |
-| TC-H1-001 | GET /api/health returns 200 OK                        | ✅     |
-| TC-H1-002 | Response contains status, message, version, timestamp | ✅     |
-| TC-H1-003 | GET /api/health/ready returns 200 when database is connected | ✅ |
-| TC-H1-004 | Readiness response includes database status field     | ✅     |
+| Test Case | Description                                                  | Status |
+| --------- | ------------------------------------------------------------ | ------ |
+| TC-H1-001 | GET /api/health returns 200 OK                               | ✅     |
+| TC-H1-002 | Response contains status, message, version, timestamp        | ✅     |
+| TC-H1-003 | GET /api/health/ready returns 200 when database is connected | ✅     |
+| TC-H1-004 | Readiness response includes database status field            | ✅     |
 
 ### Books - Create (POST /api/books)
 
-| Test Case | Description                                  | Status |
-| --------- | -------------------------------------------- | ------ |
-| TC-H2-001 | Create a valid book → 201 Created            | ✅     |
-| TC-H2-002 | Reject missing title → 400 Bad Request       | ✅     |
-| TC-H2-008 | Reject duplicate title+author → 409 Conflict | ✅     |
-| TC-H5-004 | Concurrent duplicate creation → 409 for second request | ✅ |
+| Test Case | Description                                            | Status |
+| --------- | ------------------------------------------------------ | ------ |
+| TC-H2-001 | Create a valid book → 201 Created                      | ✅     |
+| TC-H2-002 | Reject missing title → 400 Bad Request                 | ✅     |
+| TC-H2-008 | Reject duplicate title+author → 409 Conflict           | ✅     |
+| TC-H5-004 | Concurrent duplicate creation → 409 for second request | ✅     |
 
 **Validations covered**: title required, author required, genre required, synopsis required, invalid genre (via Mongoose enum)
 
@@ -38,40 +38,40 @@ Each test references its story test case ID (TC-*).
 
 ### Books - List (GET /api/books)
 
-| Test Case | Description                                  | Status |
-| --------- | -------------------------------------------- | ------ |
-| TC-H4-001 | Return 200 OK with list of books             | ✅     |
-| TC-H4-002 | Return 200 OK with empty list if no books    | ✅     |
-| TC-H8-001 | Filter by genre (exact match)                | ✅     |
-| TC-H8-002 | Filter by author (partial, case-insensitive) | ✅     |
-| TC-H8-003 | Filter by title (partial, case-insensitive)  | ✅     |
-| TC-H8-004 | Combine multiple filters (AND)               | ✅     |
-| TC-H8-005 | Return empty array when no matches           | ✅     |
-| TC-H8-006 | Reject invalid genre → 400 Bad Request       | ✅     |
-| TC-H8-007 | Return 500 on database failure               | ✅     |
-| TC-H8-008 | Search with special characters does not break request | ✅ |
-| TC-H8-009 | Special-character search maintains partial matching   | ✅ |
-| TC-H8-010 | Special-character search maintains case-insensitive matching | ✅ |
-| TC-H8-011 | Normal text searches work correctly          | ✅     |
+| Test Case | Description                                                  | Status |
+| --------- | ------------------------------------------------------------ | ------ |
+| TC-H4-001 | Return 200 OK with list of books                             | ✅     |
+| TC-H4-002 | Return 200 OK with empty list if no books                    | ✅     |
+| TC-H8-001 | Filter by genre (exact match)                                | ✅     |
+| TC-H8-002 | Filter by author (partial, case-insensitive)                 | ✅     |
+| TC-H8-003 | Filter by title (partial, case-insensitive)                  | ✅     |
+| TC-H8-004 | Combine multiple filters (AND)                               | ✅     |
+| TC-H8-005 | Return empty array when no matches                           | ✅     |
+| TC-H8-006 | Reject invalid genre → 400 Bad Request                       | ✅     |
+| TC-H8-007 | Return 500 on database failure                               | ✅     |
+| TC-H8-008 | Search with special characters does not break request        | ✅     |
+| TC-H8-009 | Special-character search maintains partial matching          | ✅     |
+| TC-H8-010 | Special-character search maintains case-insensitive matching | ✅     |
+| TC-H8-011 | Normal text searches work correctly                          | ✅     |
 
 ### Books - Pagination (GET /api/books?page=&limit=)
 
-| Test Case | Description                                                  | Status |
-| --------- | ------------------------------------------------------------ | ------ |
-| TC-H9-001 | Retrieve first page                                          | ✅     |
-| TC-H9-002 | Retrieve middle page                                         | ✅     |
-| TC-H9-003 | Retrieve last page                                           | ✅     |
-| TC-H9-004 | Retrieve empty page beyond total                             | ✅     |
-| TC-H9-005 | Default pagination when params omitted                       | ✅     |
-| TC-H9-006 | Invalid page (negative, zero, non-numeric) → 400             | ✅     |
-| TC-H9-007 | Invalid limit (negative, zero, >100, non-numeric) → 400      | ✅     |
-| TC-H9-008 | Pagination metadata correct (page, limit, total, totalPages) | ✅ |
-| TC-H9-009 | Return 500 on database failure during pagination             | ✅ |
-| TC-H9-010 | Pagination metadata correct with active genre filter        | ✅ |
-| TC-H9-011 | Pagination metadata correct with active author filter       | ✅ |
-| TC-H9-012 | Pagination metadata correct with active title filter        | ✅ |
-| TC-H9-013 | Pagination metadata correct with combined filters           | ✅ |
-| TC-H9-014 | Empty page beyond totalPages returns correct metadata with filters | ✅ |
+| Test Case | Description                                                        | Status |
+| --------- | ------------------------------------------------------------------ | ------ |
+| TC-H9-001 | Retrieve first page                                                | ✅     |
+| TC-H9-002 | Retrieve middle page                                               | ✅     |
+| TC-H9-003 | Retrieve last page                                                 | ✅     |
+| TC-H9-004 | Retrieve empty page beyond total                                   | ✅     |
+| TC-H9-005 | Default pagination when params omitted                             | ✅     |
+| TC-H9-006 | Invalid page (negative, zero, non-numeric) → 400                   | ✅     |
+| TC-H9-007 | Invalid limit (negative, zero, >100, non-numeric) → 400            | ✅     |
+| TC-H9-008 | Pagination metadata correct (page, limit, total, totalPages)       | ✅     |
+| TC-H9-009 | Return 500 on database failure during pagination                   | ✅     |
+| TC-H9-010 | Pagination metadata correct with active genre filter               | ✅     |
+| TC-H9-011 | Pagination metadata correct with active author filter              | ✅     |
+| TC-H9-012 | Pagination metadata correct with active title filter               | ✅     |
+| TC-H9-013 | Pagination metadata correct with combined filters                  | ✅     |
+| TC-H9-014 | Empty page beyond totalPages returns correct metadata with filters | ✅     |
 
 ### Books - Get by ID (GET /api/books/:id)
 
@@ -107,73 +107,73 @@ Each test references its story test case ID (TC-*).
 
 ### Swagger / API Docs (GET /api/docs)
 
-| Test Case | Description                                     | Status |
-| --------- | ----------------------------------------------- | ------ |
-| TC-H10-005 | Swagger documentation loads successfully        | ✅     |
-| TC-H10-006 | All book endpoints appear in Swagger spec       | ✅     |
+| Test Case  | Description                               | Status |
+| ---------- | ----------------------------------------- | ------ |
+| TC-H10-005 | Swagger documentation loads successfully  | ✅     |
+| TC-H10-006 | All book endpoints appear in Swagger spec | ✅     |
 
 ### User Model (Story 46)
 
-| Test Case | Description                                            | Status |
-| --------- | ------------------------------------------------------ | ------ |
-| TC-46-001 | Create a valid user with required fields               | ✅     |
-| TC-46-002 | Reject missing email                                   | ✅     |
-| TC-46-003 | Reject invalid email format                            | ✅     |
-| TC-46-004 | Reject email without domain                            | ✅     |
-| TC-46-005 | Normalize email to lowercase                           | ✅     |
-| TC-46-006 | Trim whitespace from email                             | ✅     |
-| TC-46-007 | Reject missing passwordHash                            | ✅     |
-| TC-46-008 | Reject missing role                                    | ✅     |
-| TC-46-009 | Reject unsupported role                                | ✅     |
-| TC-46-010 | Reject duplicate email                                 | ✅     |
-| TC-46-011 | Reject duplicate email with different casing via normalization | ✅ |
-| TC-46-012 | Exclude passwordHash from default query results        | ✅     |
-| TC-46-013 | Exclude passwordHash from toJSON serialization         | ✅     |
-| TC-46-014 | Include passwordHash when explicitly selected          | ✅     |
-| TC-46-015 | Populate createdAt and updatedAt on creation           | ✅     |
-| TC-46-016 | Update updatedAt on modification                       | ✅     |
+| Test Case | Description                                                    | Status |
+| --------- | -------------------------------------------------------------- | ------ |
+| TC-46-001 | Create a valid user with required fields                       | ✅     |
+| TC-46-002 | Reject missing email                                           | ✅     |
+| TC-46-003 | Reject invalid email format                                    | ✅     |
+| TC-46-004 | Reject email without domain                                    | ✅     |
+| TC-46-005 | Normalize email to lowercase                                   | ✅     |
+| TC-46-006 | Trim whitespace from email                                     | ✅     |
+| TC-46-007 | Reject missing passwordHash                                    | ✅     |
+| TC-46-008 | Reject missing role                                            | ✅     |
+| TC-46-009 | Reject unsupported role                                        | ✅     |
+| TC-46-010 | Reject duplicate email                                         | ✅     |
+| TC-46-011 | Reject duplicate email with different casing via normalization | ✅     |
+| TC-46-012 | Exclude passwordHash from default query results                | ✅     |
+| TC-46-013 | Exclude passwordHash from toJSON serialization                 | ✅     |
+| TC-46-014 | Include passwordHash when explicitly selected                  | ✅     |
+| TC-46-015 | Populate createdAt and updatedAt on creation                   | ✅     |
+| TC-46-016 | Update updatedAt on modification                               | ✅     |
 
 ### Administrator Provisioning (Story 46)
 
-| Test Case | Description                                                  | Status |
-| --------- | ------------------------------------------------------------ | ------ |
-| TC-46-017 | Create initial administrator with valid credentials          | ✅     |
-| TC-46-018 | Hash password before persistence                             | ✅     |
-| TC-46-019 | Verify hashed password can be compared                       | ✅     |
-| TC-46-020 | Reject incorrect password during comparison                  | ✅     |
-| TC-46-021 | Detect existing administrator                                | ✅     |
-| TC-46-022 | Prevent duplicate administrator creation                     | ✅     |
-| TC-46-023 | Never store plaintext password                               | ✅     |
-| TC-46-024 | Password hash is unique per user even with same password     | ✅     |
-| TC-46-025 | Reject password shorter than 12 characters                   | ✅     |
-| TC-46-026 | Reject password exceeding 72 bytes                           | ✅     |
-| TC-46-027 | Accept password with exactly 12 characters                   | ✅     |
-| TC-46-028 | Accept password with exactly 72 bytes                        | ✅     |
-| TC-46-029 | Handle database connection failure gracefully                | ✅     |
-| TC-46-030 | Handle duplicate key error on unique index                   | ✅     |
-| TC-46-031 | Password hash not exposed in error messages                  | ✅     |
+| Test Case | Description                                              | Status |
+| --------- | -------------------------------------------------------- | ------ |
+| TC-46-017 | Create initial administrator with valid credentials      | ✅     |
+| TC-46-018 | Hash password before persistence                         | ✅     |
+| TC-46-019 | Verify hashed password can be compared                   | ✅     |
+| TC-46-020 | Reject incorrect password during comparison              | ✅     |
+| TC-46-021 | Detect existing administrator                            | ✅     |
+| TC-46-022 | Prevent duplicate administrator creation                 | ✅     |
+| TC-46-023 | Never store plaintext password                           | ✅     |
+| TC-46-024 | Password hash is unique per user even with same password | ✅     |
+| TC-46-025 | Reject password shorter than 12 characters               | ✅     |
+| TC-46-026 | Reject password exceeding 72 bytes                       | ✅     |
+| TC-46-027 | Accept password with exactly 12 characters               | ✅     |
+| TC-46-028 | Accept password with exactly 72 bytes                    | ✅     |
+| TC-46-029 | Handle database connection failure gracefully            | ✅     |
+| TC-46-030 | Handle duplicate key error on unique index               | ✅     |
+| TC-46-031 | Password hash not exposed in error messages              | ✅     |
 
 ### Backend Authentication (Story 47)
 
 #### Login
 
-| Test Case | Description                                                  | Status |
-| --------- | ------------------------------------------------------------ | ------ |
-| TC-47-001 | Successful login returns user info and csrfToken             | ✅     |
-| TC-47-002 | Incorrect password returns 401 with generic error            | ✅     |
-| TC-47-003 | Unknown email returns 401 with same generic error            | ✅     |
-| TC-47-004 | Same generic error for both invalid credential cases         | ✅     |
-| TC-47-005 | Session identifier is regenerated on login                   | ✅     |
-| TC-47-006 | Login sets HttpOnly session cookie                           | ✅     |
-| TC-47-007 | Login sets SameSite=Lax in development                       | ✅     |
-| TC-47-008 | Valid Origin header allows login                             | ✅     |
-| TC-47-009 | Missing Origin header returns 403                            | ✅     |
-| TC-47-010 | Mismatched Origin header returns 403                         | ✅     |
-| TC-47-011 | Missing email returns 400 validation error                   | ✅     |
-| TC-47-012 | Missing password returns 400 validation error                | ✅     |
-| TC-47-013 | Missing body returns 400 validation error                    | ✅     |
-| TC-47-014 | Password hash is never exposed in login response             | ✅     |
-| TC-47-015 | Session cookie contains Expires for 24h                      | ✅     |
+| Test Case | Description                                          | Status |
+| --------- | ---------------------------------------------------- | ------ |
+| TC-47-001 | Successful login returns user info and csrfToken     | ✅     |
+| TC-47-002 | Incorrect password returns 401 with generic error    | ✅     |
+| TC-47-003 | Unknown email returns 401 with same generic error    | ✅     |
+| TC-47-004 | Same generic error for both invalid credential cases | ✅     |
+| TC-47-005 | Session identifier is regenerated on login           | ✅     |
+| TC-47-006 | Login sets HttpOnly session cookie                   | ✅     |
+| TC-47-007 | Login sets SameSite=Lax in development               | ✅     |
+| TC-47-008 | Valid Origin header allows login                     | ✅     |
+| TC-47-009 | Missing Origin header returns 403                    | ✅     |
+| TC-47-010 | Mismatched Origin header returns 403                 | ✅     |
+| TC-47-011 | Missing email returns 400 validation error           | ✅     |
+| TC-47-012 | Missing password returns 400 validation error        | ✅     |
+| TC-47-013 | Missing body returns 400 validation error            | ✅     |
+| TC-47-014 | Password hash is never exposed in login response     | ✅     |
+| TC-47-015 | Session cookie contains Expires for 24h              | ✅     |
 
 #### GET /api/auth/me
 
@@ -190,39 +190,39 @@ Each test references its story test case ID (TC-*).
 
 #### Absolute Session Expiration
 
-| Test Case | Description                                                  | Status |
-| --------- | ------------------------------------------------------------ | ------ |
-| TC-47-024 | Valid session within absolute lifetime returns 200           | ✅     |
-| TC-47-025 | Expired session despite recent activity returns 401          | ✅     |
-| TC-47-026 | Expired absolute deadline with still-valid cookie returns 401 | ✅    |
-| TC-47-027 | Destroyed session cannot be reused                           | ✅     |
-| TC-47-028 | Expired session is destroyed (subsequent requests also fail) | ✅     |
+| Test Case | Description                                                   | Status |
+| --------- | ------------------------------------------------------------- | ------ |
+| TC-47-024 | Valid session within absolute lifetime returns 200            | ✅     |
+| TC-47-025 | Expired session despite recent activity returns 401           | ✅     |
+| TC-47-026 | Expired absolute deadline with still-valid cookie returns 401 | ✅     |
+| TC-47-027 | Destroyed session cannot be reused                            | ✅     |
+| TC-47-028 | Expired session is destroyed (subsequent requests also fail)  | ✅     |
 
 #### Logout
 
-| Test Case | Description                                                  | Status |
-| --------- | ------------------------------------------------------------ | ------ |
-| TC-47-029 | Successful logout destroys session                           | ✅     |
-| TC-47-030 | Logout clears session cookie with matching attributes        | ✅     |
-| TC-47-031 | Missing Origin header on logout returns 403                  | ✅     |
-| TC-47-032 | Mismatched Origin header on logout returns 403               | ✅     |
-| TC-47-033 | Invalidated session cannot authenticate subsequent requests   | ✅     |
-| TC-47-034 | Logout without session returns 200 (idempotent)              | ✅     |
+| Test Case | Description                                                 | Status |
+| --------- | ----------------------------------------------------------- | ------ |
+| TC-47-029 | Successful logout destroys session                          | ✅     |
+| TC-47-030 | Logout clears session cookie with matching attributes       | ✅     |
+| TC-47-031 | Missing Origin header on logout returns 403                 | ✅     |
+| TC-47-032 | Mismatched Origin header on logout returns 403              | ✅     |
+| TC-47-033 | Invalidated session cannot authenticate subsequent requests | ✅     |
+| TC-47-034 | Logout without session returns 200 (idempotent)             | ✅     |
 
 #### CSRF Middleware (Direct Tests)
 
-| Test Case | Description                                                  | Status |
-| --------- | ------------------------------------------------------------ | ------ |
-| TC-47-035 | Missing X-CSRF-TOKEN header returns 403                      | ✅     |
-| TC-47-036 | Invalid X-CSRF-TOKEN returns 403                             | ✅     |
-| TC-47-037 | Non-string X-CSRF-TOKEN returns 403                          | ✅     |
-| TC-47-038 | Valid X-CSRF-TOKEN proceeds to next handler                  | ✅     |
-| TC-47-039 | Authentication precedence — unauthenticated returns 401 before CSRF check | ✅ |
-| TC-47-040 | Session without csrfToken returns 403                        | ✅     |
-| TC-47-041 | Token length mismatch is handled safely without unhandled error | ✅   |
-| TC-47-042 | Token length mismatch with longer header token is handled safely | ✅ |
-| TC-47-043 | Empty X-CSRF-TOKEN header returns 403                        | ✅     |
-| TC-47-044 | Array X-CSRF-TOKEN header returns 403                        | ✅     |
+| Test Case | Description                                                               | Status |
+| --------- | ------------------------------------------------------------------------- | ------ |
+| TC-47-035 | Missing X-CSRF-TOKEN header returns 403                                   | ✅     |
+| TC-47-036 | Invalid X-CSRF-TOKEN returns 403                                          | ✅     |
+| TC-47-037 | Non-string X-CSRF-TOKEN returns 403                                       | ✅     |
+| TC-47-038 | Valid X-CSRF-TOKEN proceeds to next handler                               | ✅     |
+| TC-47-039 | Authentication precedence — unauthenticated returns 401 before CSRF check | ✅     |
+| TC-47-040 | Session without csrfToken returns 403                                     | ✅     |
+| TC-47-041 | Token length mismatch is handled safely without unhandled error           | ✅     |
+| TC-47-042 | Token length mismatch with longer header token is handled safely          | ✅     |
+| TC-47-043 | Empty X-CSRF-TOKEN header returns 403                                     | ✅     |
+| TC-47-044 | Array X-CSRF-TOKEN header returns 403                                     | ✅     |
 
 #### Origin Validation (Direct Tests)
 
@@ -235,74 +235,74 @@ Each test references its story test case ID (TC-*).
 
 #### Rate Limiting
 
-| Test Case | Description                                                  | Status |
-| --------- | ------------------------------------------------------------ | ------ |
-| TC-47-049 | Login request within limit succeeds with rate limit headers  | ✅     |
-| TC-47-050 | Login limiter is independent from general API limiter        | ✅     |
-| TC-47-051 | General API rate limiter responds with rate limit headers    | ✅     |
+| Test Case | Description                                                 | Status |
+| --------- | ----------------------------------------------------------- | ------ |
+| TC-47-049 | Login request within limit succeeds with rate limit headers | ✅     |
+| TC-47-050 | Login limiter is independent from general API limiter       | ✅     |
+| TC-47-051 | General API rate limiter responds with rate limit headers   | ✅     |
 
 #### CORS Configuration
 
-| Test Case | Description                                                  | Status |
-| --------- | ------------------------------------------------------------ | ------ |
-| TC-47-052 | CORS preflight includes X-CSRF-TOKEN in allowed headers      | ✅     |
-| TC-47-053 | CORS credentials are enabled                                 | ✅     |
-| TC-47-054 | CORS does not use wildcard origin with credentials           | ✅     |
-| TC-47-055 | CORS rejects disallowed origin                               | ✅     |
+| Test Case | Description                                             | Status |
+| --------- | ------------------------------------------------------- | ------ |
+| TC-47-052 | CORS preflight includes X-CSRF-TOKEN in allowed headers | ✅     |
+| TC-47-053 | CORS credentials are enabled                            | ✅     |
+| TC-47-054 | CORS does not use wildcard origin with credentials      | ✅     |
+| TC-47-055 | CORS rejects disallowed origin                          | ✅     |
 
 #### Public Endpoints & Enumeration Protection
 
-| Test Case | Description                                                  | Status |
-| --------- | ------------------------------------------------------------ | ------ |
-| TC-47-056 | GET /api/books remains public                                | ✅     |
-| TC-47-057 | GET /api/books/:id remains public                            | ✅     |
-| TC-47-058 | GET /api/health remains public                               | ✅     |
-| TC-47-059 | Unknown email and wrong password return identical responses  | ✅     |
-| TC-47-060 | Unknown email response does not reveal email existence       | ✅     |
+| Test Case | Description                                                 | Status |
+| --------- | ----------------------------------------------------------- | ------ |
+| TC-47-056 | GET /api/books remains public                               | ✅     |
+| TC-47-057 | GET /api/books/:id remains public                           | ✅     |
+| TC-47-058 | GET /api/health remains public                              | ✅     |
+| TC-47-059 | Unknown email and wrong password return identical responses | ✅     |
+| TC-47-060 | Unknown email response does not reveal email existence      | ✅     |
 
 #### Session Fixation & CSRF Recovery
 
-| Test Case | Description                                                  | Status |
-| --------- | ------------------------------------------------------------ | ------ |
-| TC-47-061 | Session ID changes after login                               | ✅     |
-| TC-47-062 | csrfToken from login matches csrfToken from me endpoint      | ✅     |
-| TC-47-063 | csrfToken can be recovered after simulated page reload       | ✅     |
+| Test Case | Description                                             | Status |
+| --------- | ------------------------------------------------------- | ------ |
+| TC-47-061 | Session ID changes after login                          | ✅     |
+| TC-47-062 | csrfToken from login matches csrfToken from me endpoint | ✅     |
+| TC-47-063 | csrfToken can be recovered after simulated page reload  | ✅     |
 
 ### Book Management Authorization (Story 48)
 
-| Test Case | Description                                                  | Status |
-| --------- | ------------------------------------------------------------ | ------ |
-| TC-48-001 | POST /api/books without session returns 401                  | ✅     |
-| TC-48-002 | PATCH /api/books/:id without session returns 401             | ✅     |
-| TC-48-003 | DELETE /api/books/:id without session returns 401            | ✅     |
-| TC-48-004 | Unauthenticated write request does not reach business logic  | ✅     |
-| TC-48-005 | POST without CSRF token returns 403                          | ✅     |
-| TC-48-006 | PATCH without CSRF token returns 403                         | ✅     |
-| TC-48-007 | DELETE without CSRF token returns 403                        | ✅     |
-| TC-48-008 | POST with invalid CSRF token returns 403                     | ✅     |
-| TC-48-009 | PATCH with invalid CSRF token returns 403                    | ✅     |
-| TC-48-010 | DELETE with invalid CSRF token returns 403                   | ✅     |
-| TC-48-011 | Empty CSRF token header returns 403                          | ✅     |
-| TC-48-012 | Admin can create a book with valid CSRF token                | ✅     |
-| TC-48-013 | Admin can update a book with valid CSRF token                | ✅     |
-| TC-48-014 | Admin can delete a book with valid CSRF token                | ✅     |
-| TC-48-015 | GET /api/books remains public                                | ✅     |
-| TC-48-016 | GET /api/books/:id remains public                            | ✅     |
-| TC-48-017 | Search by title remains public                               | ✅     |
-| TC-48-018 | Filtering by genre remains public                            | ✅     |
-| TC-48-019 | Pagination remains public                                    | ✅     |
-| TC-48-020 | Filtering by author remains public                           | ✅     |
-| TC-48-021 | Empty listing remains public                                 | ✅     |
+| Test Case | Description                                                 | Status |
+| --------- | ----------------------------------------------------------- | ------ |
+| TC-48-001 | POST /api/books without session returns 401                 | ✅     |
+| TC-48-002 | PATCH /api/books/:id without session returns 401            | ✅     |
+| TC-48-003 | DELETE /api/books/:id without session returns 401           | ✅     |
+| TC-48-004 | Unauthenticated write request does not reach business logic | ✅     |
+| TC-48-005 | POST without CSRF token returns 403                         | ✅     |
+| TC-48-006 | PATCH without CSRF token returns 403                        | ✅     |
+| TC-48-007 | DELETE without CSRF token returns 403                       | ✅     |
+| TC-48-008 | POST with invalid CSRF token returns 403                    | ✅     |
+| TC-48-009 | PATCH with invalid CSRF token returns 403                   | ✅     |
+| TC-48-010 | DELETE with invalid CSRF token returns 403                  | ✅     |
+| TC-48-011 | Empty CSRF token header returns 403                         | ✅     |
+| TC-48-012 | Admin can create a book with valid CSRF token               | ✅     |
+| TC-48-013 | Admin can update a book with valid CSRF token               | ✅     |
+| TC-48-014 | Admin can delete a book with valid CSRF token               | ✅     |
+| TC-48-015 | GET /api/books remains public                               | ✅     |
+| TC-48-016 | GET /api/books/:id remains public                           | ✅     |
+| TC-48-017 | Search by title remains public                              | ✅     |
+| TC-48-018 | Filtering by genre remains public                           | ✅     |
+| TC-48-019 | Pagination remains public                                   | ✅     |
+| TC-48-020 | Filtering by author remains public                          | ✅     |
+| TC-48-021 | Empty listing remains public                                | ✅     |
 
 ### requireRole Middleware (Story 48)
 
-| Test Case   | Description                                       | Status |
-| ----------- | ------------------------------------------------- | ------ |
-| TC-48-U001  | Accepts a user with the required role            | ✅     |
-| TC-48-U002  | Rejects a user with a different role with 403    | ✅     |
-| TC-48-U003  | Rejects a missing user with 403                  | ✅     |
-| TC-48-U004  | Error has AUTHENTICATION_ERROR code              | ✅     |
-| TC-48-U005  | Returns a middleware function when called        | ✅     |
+| Test Case  | Description                                   | Status |
+| ---------- | --------------------------------------------- | ------ |
+| TC-48-U001 | Accepts a user with the required role         | ✅     |
+| TC-48-U002 | Rejects a user with a different role with 403 | ✅     |
+| TC-48-U003 | Rejects a missing user with 403               | ✅     |
+| TC-48-U004 | Error has AUTHENTICATION_ERROR code           | ✅     |
+| TC-48-U005 | Returns a middleware function when called     | ✅     |
 
 **Note**: E2E test cases (TC-H49-* authentication lifecycle, TC-H50-* security regression) are tracked in [Testing Guide](testing.md), not here.
 
@@ -312,12 +312,12 @@ Each test references its story test case ID (TC-*).
 
 ## Test Types
 
-| Type        | Pattern                | What It Tests                                                      | Location                                                                                                  |
-| ----------- | ---------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| Type        | Pattern                | What It Tests                                                      | Location                                                                                                                                                                             |
+| ----------- | ---------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Component   | `*.test.tsx`           | Rendering, user interactions, conditional UI, accessibility        | `src/shared/components/ui/*.test.tsx`, `src/shared/components/layout/*.test.tsx`, `src/features/books/components/*.test.tsx`, `src/features/auth/*.test.tsx`, `src/pages/*.test.tsx` |
-| Hook        | `*.test.ts(x)`         | Queries, mutations, loading/error states, derived state            | `src/features/books/hooks/*.test.ts`, `src/features/auth/useAuth.test.tsx`, `src/shared/hooks/*.test.ts`   |
-| Integration | `*.test.tsx`           | Full page rendering, routing, API interactions, cache invalidation | `src/pages/*.test.tsx`                                                                                    |
-| Contract    | `msw-contract.test.ts` | MSW handlers match OpenAPI spec (status codes, shapes, errors)     | `src/test/contract/msw-contract.test.ts`                                                                  |
+| Hook        | `*.test.ts(x)`         | Queries, mutations, loading/error states, derived state            | `src/features/books/hooks/*.test.ts`, `src/features/auth/useAuth.test.tsx`, `src/shared/hooks/*.test.ts`                                                                             |
+| Integration | `*.test.tsx`           | Full page rendering, routing, API interactions, cache invalidation | `src/pages/*.test.tsx`                                                                                                                                                               |
+| Contract    | `msw-contract.test.ts` | MSW handlers match OpenAPI spec (status codes, shapes, errors)     | `src/test/contract/msw-contract.test.ts`                                                                                                                                             |
 
 ## Contract-Driven MSW Verification
 
@@ -331,33 +331,33 @@ Each test references its story test case ID (TC-*).
 
 ## Backend
 
-| Module                        | Tests  | Passing |
-| ----------------------------- | ------ | ------- |
-| Health                        | 4      | 4       |
-| Books Create                  | 4      | 4       |
-| Books List + Filters          | 13     | 13      |
-| Books Pagination              | 14     | 14      |
-| Books Get by ID               | 3      | 3       |
-| Books Update                  | 7      | 7       |
-| Books Delete                  | 5      | 5       |
-| Swagger / API Docs            | 2      | 2       |
-| User Model (Story 46)         | 16     | 16      |
-| Administrator Provisioning (Story 46) | 15 | 15   |
-| Backend Authentication (Story 47)     | 63 | 63   |
-| Book Authorization (Story 48)         | 21 | 21   |
-| requireRole Middleware (Story 48)      | 5  | 5    |
-| **Backend Total**             | **172** | **172** |
+| Module                                | Tests   | Passing |
+| ------------------------------------- | ------- | ------- |
+| Health                                | 4       | 4       |
+| Books Create                          | 4       | 4       |
+| Books List + Filters                  | 13      | 13      |
+| Books Pagination                      | 14      | 14      |
+| Books Get by ID                       | 3       | 3       |
+| Books Update                          | 7       | 7       |
+| Books Delete                          | 5       | 5       |
+| Swagger / API Docs                    | 2       | 2       |
+| User Model (Story 46)                 | 16      | 16      |
+| Administrator Provisioning (Story 46) | 15      | 15      |
+| Backend Authentication (Story 47)     | 63      | 63      |
+| Book Authorization (Story 48)         | 21      | 21      |
+| requireRole Middleware (Story 48)     | 5       | 5       |
+| **Backend Total**                     | **172** | **172** |
 
 ## Frontend
 
-| Area                    | Tests   | Description                                                                    |
-| ----------------------- | ------- | ------------------------------------------------------------------------------ |
-| Component tests         | —       | Shared UI components, feature components, pages                                |
-| Hook tests              | —       | useBooks, useBook, useCreateBook, useUpdateBook, useDeleteBook, useBookFilters |
-| Authentication tests    | 40      | AuthProvider, useAuth, RequireAuth, LoginForm, LoginPage, Navbar                |
-| Integration tests       | —       | BooksPage, BookDetailsPage, EditBookPage                                       |
-| Contract tests          | 32      | MSW ↔ OpenAPI verification                                                     |
-| **Frontend Total**      | **72+** | —                                                                              |
+| Area                 | Tests   | Description                                                                    |
+| -------------------- | ------- | ------------------------------------------------------------------------------ |
+| Component tests      | —       | Shared UI components, feature components, pages                                |
+| Hook tests           | —       | useBooks, useBook, useCreateBook, useUpdateBook, useDeleteBook, useBookFilters |
+| Authentication tests | 40      | AuthProvider, useAuth, RequireAuth, LoginForm, LoginPage, Navbar               |
+| Integration tests    | —       | BooksPage, BookDetailsPage, EditBookPage                                       |
+| Contract tests       | 32      | MSW ↔ OpenAPI verification                                                     |
+| **Frontend Total**   | **72+** | —                                                                              |
 
 ---
 

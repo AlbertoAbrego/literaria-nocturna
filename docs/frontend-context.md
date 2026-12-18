@@ -382,12 +382,12 @@ module-level user variable — every consumer reads from the same query entry.
 
 All authentication components live in `features/auth/`:
 
-| Component / Hook   | Responsibility                                                                                                       |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------- |
-| `AuthProvider`     | Application-level wrapper that mounts the session query at startup, syncs the centralized CSRF store, and bridges Axios 401/403 events into React Query. |
-| `useAuth`          | Single source of truth for authentication state. Returns `user`, `isAuthenticated`, `isLoading`, `csrfToken`, `login()`, `logout()`, `isLoggingIn`, `isLoggingOut`. |
-| `RequireAuth`      | Supplementary route guard for administrator-only pages. Renders nothing while the session is loading; redirects anonymous visitors to `/auth/login` with return-to-origin state (`location.state.from`). |
-| `LoginForm`        | Login form with client-side validation; submits credentials via `useAuth().login()` and navigates to the resolved post-login destination. |
+| Component / Hook | Responsibility                                                                                                                                                                                           |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AuthProvider`   | Application-level wrapper that mounts the session query at startup, syncs the centralized CSRF store, and bridges Axios 401/403 events into React Query.                                                 |
+| `useAuth`        | Single source of truth for authentication state. Returns `user`, `isAuthenticated`, `isLoading`, `csrfToken`, `login()`, `logout()`, `isLoggingIn`, `isLoggingOut`.                                      |
+| `RequireAuth`    | Supplementary route guard for administrator-only pages. Renders nothing while the session is loading; redirects anonymous visitors to `/auth/login` with return-to-origin state (`location.state.from`). |
+| `LoginForm`      | Login form with client-side validation; submits credentials via `useAuth().login()` and navigates to the resolved post-login destination.                                                                |
 
 `RequireAuth` wraps `/books/create` and `/books/:id/edit` in the router.
 The backend (`requireAuth`, `requireRole`, CSRF validation) remains the
