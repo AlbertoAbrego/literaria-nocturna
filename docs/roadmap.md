@@ -33,10 +33,33 @@
 | 25    | Build, types & repository hygiene                              |
 | 26    | Documentation & project context consolidation                  |
 | 27    | Security, health coverage & final hardening                    |
+| 28    | Husky & Local Quality Gates                                    |
+| 29    | Staging Deployment Infrastructure                              |
+| 30    | Staging Configuration & Environment Validation                 |
+| 31    | Production Deployment Preparation                              |
+| 32    | Pre-E2E Application Hardening                                  |
+| 33    | Playwright Test Infrastructure                                 |
+| 34    | E2E Testing Strategy                                           |
+| 35    | Books User Navigation & Management Flows                       |
+| 36    | Books E2E: Critical User Flows                                 |
+| 37    | Books E2E: Validation & Error Scenarios                        |
+| 38    | E2E Test Data & Environment Management                         |
+| 39    | E2E API/UI Contract Validation                                 |
+| 40    | E2E Cross-Browser & Responsive Coverage                        |
+| 41    | E2E CI Integration                                             |
+| 42    | E2E Staging Validation                                         |
+| 43    | E2E Reliability & Flakiness Hardening                          |
+| 44    | E2E Coverage Review & Finalization                             |
+| 45    | Authentication & Authorization Architecture Definition         |
+| 46    | User Model & Initial Administrator Provisioning                |
+| 47    | Backend Authentication                                         |
+| 48    | Book Management Authorization                                  |
+| 49    | Frontend Authentication Experience                             |
+| 50    | Authentication E2E and Security Hardening                      |
 
 ## Upcoming
 
-| Story | Name                      |
-| ----- | ------------------------- |
-| 28    | Members module (planned)  |
-| 29    | Readings module (planned) |
+| Name                      |
+| ------------------------- |
+| Members module (planned)  |
+| Readings module (planned) |

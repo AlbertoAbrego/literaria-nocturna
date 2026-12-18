@@ -513,13 +513,21 @@ The E2E suite lives at the repository root in `e2e/`. Future stories should foll
 ```
 e2e/
 ├── fixtures/                   # Shared test data helpers
-│   └── test-data.ts            # Unique data generators (not a full factory)
+│   ├── auth-fixtures.ts        # Authenticated-administrator fixtures (Story 50)
+│   ├── test-data.ts            # Unique data generators (not a full factory)
+│   └── test-fixtures.ts        # Base Playwright test with API response logging
 ├── helpers/                    # Reusable E2E utilities
+│   ├── admin.ts                # E2E administrator credentials + ensureE2EAdmin()
+│   ├── config.ts               # Local/staging base URL resolution
+│   ├── env.ts                  # Environment helpers (loadEnvFile, isStagingE2E)
 │   ├── navigation.ts           # High-level page navigation (gotoCatalog, gotoCreateBook)
 │   ├── assertions.ts           # Common assertion patterns (expectBookInCatalog, expectFieldError)
 │   ├── api.ts                  # Books API helpers (matchBooksApi route predicate, cleanup, contract assertions)
 │   ├── books.ts                # Book setup flows (createBookThroughUI)
-│   └── env.ts                  # Environment helpers
+│   └── viewport.ts             # Mobile/tablet viewport profiles
+├── auth/                       # Authentication & security regression tests
+│   ├── authentication.e2e.test.ts   # Authentication lifecycle (Story 49)
+│   └── security-regression.e2e.test.ts # Authorization & CSRF boundaries (Story 50)
 ├── books/                      # Feature-organized test files (mirrors frontend features/)
 │   ├── catalog.e2e.test.ts
 │   ├── create-book.e2e.test.ts
@@ -534,9 +542,10 @@ e2e/
 │   ├── contract-create-book.e2e.test.ts
 │   ├── contract-get-book-by-id.e2e.test.ts
 │   ├── contract-validation-error.e2e.test.ts
+│   ├── responsive.e2e.test.ts
 │   └── recovery.e2e.test.ts    # Cross-feature error recovery flows
-├── global-setup.ts             # Seeds the Books database before each run
-├── global-teardown.ts          # Clears Books after the run
+├── global-setup.ts             # Seeds reference books, provisions E2E admin, generates run ID
+├── global-teardown.ts          # Clears run-scoped Books after the run
 └── smoke.test.ts               # Infrastructure verification (Story 33 — keep as-is)
 ```
 
@@ -587,8 +596,40 @@ test.describe("Create Book Journey", () => {
 
 - Use Playwright's built-in `test.extend` for cross-cutting concerns (auth, API client) only when needed.
 - Prefer inline setup in `test.beforeEach`/`test.afterEach` over shared fixtures.
-- Shared fixtures go in `e2e/fixtures/test-data.ts` with clear, descriptive names.
+- Shared fixtures go in `e2e/fixtures/` with clear, descriptive names.
 - Do not create a complex fixture framework. Add complexity only when pain is felt.
+
+### Authenticated Administrator Fixtures (Story 50)
+
+`e2e/fixtures/auth-fixtures.ts` extends the base fixtures from
+`e2e/fixtures/test-fixtures.ts` with three test-scoped fixtures that share a
+single real backend login per test:
+
+| Fixture                | Responsibility                                                                                                                                                                                                            |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `adminSession`         | Logs in through `POST /api/auth/login` and holds the session cookies plus CSRF token. Skipped on staging (no database access by design).                                                                                  |
+| `authenticatedRequest` | An `APIRequestContext` bound to the backend URL with the session cookie and `X-CSRF-TOKEN` header, for protected `POST` / `PATCH` / `DELETE` book operations.                                                             |
+| `authenticatedPage`    | A browser `Page` with the session cookie injected; navigates to `/books` so the real `AuthProvider` mounts and restores the session via `GET /api/auth/me`, after which UI mutations carry the CSRF header automatically. |
+
+Login lifecycle tests (successful login, invalid credentials, redirect,
+session restoration, logout) must **not** use these fixtures: they start with
+an unauthenticated browser and exercise the real frontend login form.
+
+The fixtures also export a `createSessionContext()` helper that builds a
+backend-bound API context from an existing session — used by the security
+regression tests to derive variants of one login (no CSRF header, invalid
+token, valid token).
+
+### Test Categories
+
+E2E tests fall into four categories with distinct responsibilities:
+
+| Category                        | Files                                                   | What it verifies                                                                                                                                       |
+| ------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Anonymous public catalog        | `books/catalog.e2e.test.ts`, details, contract tests    | Browsing, search, filtering, pagination work without a session.                                                                                        |
+| Authenticated administrator     | `books/create-book.e2e.test.ts`, edit, delete, recovery | Book management journeys run as an administrator via `authenticatedPage`/`authenticatedRequest`.                                                       |
+| Authentication lifecycle        | `auth/authentication.e2e.test.ts` (TC-H49-001…007)      | Login form behavior, invalid credentials, session restoration across reload, logout re-protection, anonymous redirect to login.                        |
+| Authorization & CSRF regression | `auth/security-regression.e2e.test.ts` (TC-H50-001…009) | HTTP contract boundaries: anonymous writes return 401, missing/invalid CSRF returns 403, logout invalidates the session, public reads stay accessible. |
 
 ### Helpers
 
@@ -849,4 +890,5 @@ These settings are configured in `playwright.config.ts` and should not be change
 - Each test gets a fresh browser context (Playwright default).
 - Each test creates and cleans up its own data.
 - No shared `localStorage`, `sessionStorage`, or cookies between tests.
-- `storageState` should only be used for authenticated sessions (future).
+- Authenticated sessions are established per test through the
+  `adminSession` fixture (Story 50), not through `storageState` file reuse.
