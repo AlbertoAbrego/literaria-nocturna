@@ -76,22 +76,100 @@ Checkout → Setup Node.js 22 → npm ci → ESLint → Contract Check → Build
 
 ---
 
+## E2E CI
+
+**Workflow file:** `.github/workflows/e2e-ci.yml`
+
+### Triggers
+
+| Event               | Branch | Notes                                          |
+| ------------------- | ------ | ---------------------------------------------- |
+| `schedule`          | —      | Nightly at 06:17 UTC                           |
+| `push`              | `main` | Full matrix on every merge to main             |
+| `workflow_dispatch` | —      | Manual trigger                                 |
+
+There is intentionally **no `pull_request` trigger** — the extended matrix only runs on schedule and on pushes to `main`.
+
+### Pipeline Tiers
+
+The workflow runs three jobs, each with its own MongoDB service container (`mongo:7`):
+
+| Job                    | Projects executed                        | Matrix                          |
+| ---------------------- | ---------------------------------------- | ------------------------------- |
+| `e2e-chromium-desktop` | `chromium`, `chromium-isolated`          | Single run (Tier 1 baseline)   |
+| `e2e-cross-browser`    | `firefox-desktop`, `webkit-desktop`      | `fail-fast: false` (Tier 2)    |
+| `e2e-responsive`       | `chromium-mobile`, `chromium-tablet`     | `fail-fast: false` (Tier 2)    |
+
+Extended-matrix jobs set `E2E_EXTENDED_MATRIX=1` so the Playwright config
+includes the Firefox, WebKit, and viewport projects.
+
+### Environment Setup
+
+Each job creates a `backend/.env` file before running the suite:
+
+```bash
+printf "MONGODB_URI=%s\nPORT=3000\nSESSION_SECRET=%s\n" \
+  "mongodb://127.0.0.1:27017/literaria-nocturna-e2e" \
+  "<test-only-session-secret>" > backend/.env
+```
+
+The actual values are defined in `.github/workflows/e2e-ci.yml`.
+
+- **Database isolation**: The CI MongoDB service is a per-job container
+  ephemeral instance; it is never shared with local development or staging.
+- **Session secret**: A fixed test-only secret is used. No production
+  secrets are introduced into the workflow.
+- The backend and frontend dev servers are started by Playwright's
+  `webServer` configuration (with `RATE_LIMIT_MAX` and
+  `AUTH_LOGIN_RATE_LIMIT_MAX` overridden to `10000` so the
+  authenticated-administrator fixture does not exhaust the login rate limit
+  within a single run).
+
+### E2E Administrator Provisioning
+
+Before any test runs, `e2e/global-setup.ts` calls `ensureE2EAdmin()`
+(`e2e/helpers/admin.ts`), which:
+
+1. Reads `MONGODB_URI` from `backend/.env`.
+2. Upserts a fixed test administrator into the `users` collection
+   (idempotent — safe across repeated runs and parallel workers).
+3. Stores a precomputed bcrypt hash; plaintext credentials are never
+   printed or logged.
+
+The test-only credentials live in `e2e/helpers/admin.ts` and are used solely
+by E2E fixtures — they are never production credentials.
+
+**Staging-skip behavior**: When `E2E_STAGING=1` is set, global setup skips
+MongoDB seeding and `ensureE2EAdmin()` entirely (staging has no database
+access by design). The `adminSession` fixture marks login-dependent tests as
+skipped on staging; anonymous boundary tests still run there.
+
+### Artifacts
+
+Playwright traces, screenshots, and videos are uploaded to GitHub Actions
+artifacts on failure (retention: 7 days).
+
+---
+
 ## Path Filtering
 
-Both pipelines use `paths` filters to avoid unnecessary runs:
+The backend and frontend pipelines use `paths` filters to avoid unnecessary runs:
 
 - **Backend changes** (`backend/**`) trigger only the backend CI
 - **Frontend changes** (`frontend/**`) trigger only the frontend CI
 - **Workflow file changes** always trigger the relevant pipeline
 - Changes to `docs/`, `scripts/`, or root config files do **not** trigger either pipeline
 
-This means documentation-only changes (like this story) will not trigger CI runs.
+The E2E pipeline does **not** use path filtering — it runs on every push to
+`main` and on the nightly schedule regardless of which files changed.
+
+This means documentation-only changes will not trigger backend or frontend CI runs.
 
 ---
 
 ## Manual Triggering
 
-Both pipelines support `workflow_dispatch` for manual runs. This is useful for:
+All three pipelines support `workflow_dispatch` for manual runs. This is useful for:
 
 - Testing pipeline changes before merging
 - Re-running failed pipelines
@@ -102,20 +180,23 @@ Trigger manually from the GitHub Actions tab or via the GitHub CLI:
 ```bash
 gh workflow run backend-ci.yml
 gh workflow run frontend-ci.yml
+gh workflow run e2e-ci.yml
 ```
 
 ---
 
 ## Environment Requirements
 
-| Requirement           | Backend                       | Frontend             |
-| --------------------- | ----------------------------- | -------------------- |
-| Node.js               | 22                            | 22                   |
-| npm                   | 10+                           | 10+                  |
-| External services     | None (mongodb-memory-server)  | None (MSW mocks API) |
-| Environment variables | None (tests use in-memory DB) | None (tests use MSW) |
+| Requirement           | Backend                       | Frontend             | E2E                                      |
+| --------------------- | ----------------------------- | -------------------- | ---------------------------------------- |
+| Node.js               | 22                            | 22                   | 22                                       |
+| npm                   | 10+                           | 10+                  | 10+                                      |
+| External services     | None (mongodb-memory-server)  | None (MSW mocks API) | MongoDB service container (mongo:7)      |
+| Environment variables | None (tests use in-memory DB) | None (tests use MSW) | `backend/.env` created by workflow       |
 
-Both pipelines are fully self-contained — no secrets, databases, or external APIs required.
+The backend and frontend pipelines are fully self-contained — no secrets,
+databases, or external APIs required. The E2E pipeline provisions its own
+ephemeral MongoDB service container per job.
 
 ---
 

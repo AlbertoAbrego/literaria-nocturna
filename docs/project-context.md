@@ -402,7 +402,7 @@ Both pipelines use consistent Node.js 22, npm caching, and fail PRs on test/lint
 
 ## Current Project State
 
-### Implemented (Stories 1–26)
+### Implemented (Stories 1–44)
 
 - **Story 1** — Project setup (TS, Express, ESLint, Prettier, Jest, MongoDB)
 - **Story 2** — Book creation (`POST /api/books`, 201, duplicate check 409, validation 400)
@@ -446,6 +446,7 @@ Both pipelines use consistent Node.js 22, npm caching, and fail PRs on test/lint
   - Consistent error format across all validation layers
 - **Story 25** — Build, types & repository hygiene
 - **Story 26** — Documentation & project context consolidation
+- **Stories 27–44** — Security hardening, local quality gates (Husky), staging deployment, production preparation, and the complete Playwright E2E testing program (infrastructure, strategy, Books suite, test data management, contract validation, cross-browser/responsive coverage, CI integration, staging validation, flakiness hardening, and coverage review). Detailed descriptions for key stories appear in the "Current" subsections below; full acceptance criteria are documented in `docs/stories/`.
 
 ### Current (Story 27)
 
@@ -479,6 +480,16 @@ Both pipelines use consistent Node.js 22, npm caching, and fail PRs on test/lint
   - CI: Same as local, run-scoped isolation
   - Staging: Deployed Vercel/Render + Atlas staging DB, explicit opt-in, run-scoped cleanup
 - Books E2E Suite (Stories 36–37): 30 tests covering catalog, create, edit, delete, validation, error, and recovery flows
+
+### Current (Stories 45–50 — Authentication & Authorization)
+
+- **Authentication architecture** (Story 45): Server-managed sessions with secure httpOnly cookies (not JWT in browser storage); single `admin` role; no public registration; backend-enforced authorization with frontend restrictions as UX only.
+- **User model & administrator provisioning** (Story 46): `User` Mongoose model with `email` (unique, lowercase, validated), `passwordHash` (`select: false`, bcrypt), `role` (enum `["admin"]`), timestamps; unique email index; `passwordHash` excluded from default queries and `toJSON`; initial administrator provisioned via `backend/src/scripts/init-admin.ts` (reads `ADMIN_EMAIL` / `ADMIN_PASSWORD` from environment; idempotent — exits without changes if an admin already exists).
+- **Backend authentication** (Story 47): `POST /api/auth/login` (validates credentials, regenerates session, issues `connect.sid` cookie + `csrfToken` in response; behind `loginLimiter` and `originValidation`); `GET /api/auth/me` (returns `{ user, csrfToken }`; requires session); `POST /api/auth/logout` (destroys session, clears cookie); sessions stored in MongoDB via `connect-mongo`; absolute session lifetime (`SESSION_MAX_AGE`, default 24h) enforced via `absoluteExpiresAt`; cookie attributes: `httpOnly`, `secure` in production, `sameSite` lax in development / none in production.
+- **CSRF protection** (Stories 47–48): Session-derived CSRF token (32-byte hex) issued on login and `/auth/me`; validated on protected write routes via `X-CSRF-TOKEN` header with timing-safe comparison; missing or invalid tokens return 403.
+- **Book management authorization** (Story 48): `GET /api/books` and `GET /api/books/:id` remain public; `POST /api/books`, `PATCH /api/books/:id`, and `DELETE /api/books/:id` require `requireAuth` → `requireRole("admin")` → `csrfTokenValidation`; unauthenticated writes return 401, CSRF failures return 403; `originValidation` guards auth endpoints against cross-origin requests.
+- **Frontend authentication experience** (Story 49): `AuthProvider` mounts the session query at startup, syncs the centralized in-memory CSRF store, and bridges Axios 401/403 events into React Query (401 clears the session; 403 refreshes it without logging out); `useAuth` is the single source of truth via a shared `["auth", "me"]` query entry; `RequireAuth` guards `/books/create` and `/books/:id/edit`, redirecting anonymous visitors to `/auth/login` with return-to-origin state; the shared Axios client sends `withCredentials: true` and attaches `X-CSRF-TOKEN` to POST/PATCH/DELETE requests; public catalog routes (`/books`, `/books/:id`) remain accessible without a session.
+- **Authentication E2E & security hardening** (Story 50): Reusable Playwright fixtures in `e2e/fixtures/auth-fixtures.ts` — `adminSession` (real backend login), `authenticatedRequest` (API context with session cookie + CSRF header), `authenticatedPage` (browser page with injected session, restored via `GET /api/auth/me`); E2E administrator provisioned idempotently in `e2e/global-setup.ts` via `ensureE2EAdmin()` (non-staging only; staging skips login-dependent tests by design); authentication lifecycle tests (`e2e/auth/authentication.e2e.test.ts`, TC-H49-001…007) and security regression tests (`e2e/auth/security-regression.e2e.test.ts`, TC-H50-001…009) covering anonymous write boundaries (401), CSRF boundaries (403), session invalidation, and public read access; test-only login rate limit override (`AUTH_LOGIN_RATE_LIMIT_MAX`) in the Playwright `webServer` configuration.
 
 ### Planned
 

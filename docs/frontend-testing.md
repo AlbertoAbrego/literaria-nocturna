@@ -37,10 +37,11 @@ Reference implementations for every pattern described below are in
 
 ```text
 src/test/
-├── setup.ts                  # Global setup: jest-dom, MSW lifecycle, RTL cleanup
+├── setup.ts                  # Global setup: jest-dom, MSW lifecycle, RTL cleanup, auth reset
 ├── server.ts                 # MSW setupServer instance
 ├── handlers.ts               # Handler composition root
 ├── handlers/
+│   ├── auth.ts               # Auth handlers (login/me/logout) + simulated session
 │   ├── books.ts              # Feature handlers + in-memory seed DB
 │   └── errors.ts             # Standardized error response helpers
 ├── contract/
@@ -54,6 +55,7 @@ src/test/
 ├── utils/
 │   ├── render.tsx            # renderWithProviders + re-exported RTL utilities
 │   ├── query-client.ts       # createTestQueryClient
+│   ├── auth.ts               # TEST_AUTH_SESSION, TEST_ADMIN_CREDENTIALS, TEST_CSRF_TOKEN
 │   └── factories/
 │       └── book.factory.ts   # Book contract types + test data factories
 └── examples/                 # Copy-pasteable reference tests
@@ -66,8 +68,10 @@ Runs before every test file:
 1. `@testing-library/jest-dom` extends Vitest's `expect` with DOM matchers.
 2. MSW server `listen` starts mocking all network requests.
 3. After each test, in order: RTL `cleanup` unmounts rendered trees,
-   `server.resetHandlers` restores base handlers, and the mock seed database
-   is reset. Tests are independent regardless of execution order.
+   `server.resetHandlers` restores base handlers, the mock seed database
+   is reset, and authentication state (module-scope simulated session,
+   in-memory CSRF token store, registered auth-event handlers) is cleared.
+   Tests are independent regardless of execution order.
 4. After all tests, the MSW server `close` stops intercepting.
 
 ### MSW as the API Layer
@@ -75,6 +79,12 @@ Runs before every test file:
 - Handlers are **feature-organized** in `handlers/` and composed in
   `handlers.ts`. New features add a handler module and append it to the
   composition root.
+- `handlers/auth.ts` implements `POST /api/auth/login`, `GET /api/auth/me`,
+  and `POST /api/auth/logout` matching the backend contracts: a successful
+  login stores the simulated session in module scope (`testAuth`) and returns
+  `{ user, csrfToken }`; `me` answers 401 until a session exists; logout
+  clears it. Because the state is module-scoped, `resetTestAuth()` (invoked by
+  `setup.ts` after every test) clears it between tests.
 - `handlers/books.ts` implements CRUD matching the backend contract:
   filtering, pagination, sorting (title ascending), conflict detection (409),
   and 404s. Validation uses contract validators from `contract/validators.ts`
@@ -122,17 +132,22 @@ type argument.
 ### Provider Composition and the Render Helper
 
 `renderWithProviders` (from `@/test/utils/render`) wraps UI in a
-`QueryClientProvider`, returns the `QueryClient` instance used, and supports
-an optional `route` for router context:
+`QueryClientProvider` and the real `AuthProvider`, returns the `QueryClient`
+instance used, and supports an optional `route` for router context plus an
+`authenticated` option that seeds the shared auth cache with a valid
+administrator session (the synchronous equivalent of having restored it from
+`GET /api/auth/me`):
 
 ```ts
 const view = renderWithProviders(<BookList />);
 const view = renderWithProviders(<BookList />, { route: "/books" });
+const view = renderWithProviders(<BookForm />, { authenticated: true });
 
 view.queryClient.setQueryData(["books"], myData);
 ```
 
-For `renderHook`, compose the same providers with `createQueryClientWrapper`:
+For `renderHook`, compose the same providers with `createQueryClientWrapper`
+(also `AuthProvider`-wrapped):
 
 ```ts
 renderHook(() => useBooks(), {
@@ -198,6 +213,12 @@ Reference: `src/pages/BooksPage.test.tsx`.
 - **Fresh memory router per test.** `createMemoryRouter` instances retain
   navigation state; a router that navigated in one test will render the wrong
   route in the next. Build a new router inside the render helper per test.
+- **Fresh authentication state per test.** The simulated session (`testAuth`),
+  the in-memory CSRF token store, and the Axios auth-event handlers are
+  module-scoped; `setup.ts` clears all three after every test so a logged-in
+  state in one test cannot leak into the next. Seed a session per test with
+  `renderWithProviders(..., { authenticated: true })` or by assigning
+  `testAuth.session` directly.
 - **Fixed seed data.** The mock database is reseeded after every test, so
   tests can rely on known ids and counts.
 - **Proving cache invalidation.** The default client's `gcTime: 0` garbage
@@ -220,6 +241,12 @@ createBook({ genre: "Horror" }); // single book, unique id and title
 createBookList(5); // array of 5 distinct books
 createBookFormData({ title: "..." }); // create-request body
 ```
+
+Authentication fixtures live alongside them in `src/test/utils/auth.ts`
+(`TEST_AUTH_SESSION`, `TEST_ADMIN_CREDENTIALS`, `TEST_CSRF_TOKEN`) and are
+shared by the MSW auth handlers, the render helper's `authenticated` option,
+and auth assertions, so the simulated backend contract stays consistent
+across test files.
 
 ### Testing Focus-Managed Overlays (Modal)
 
@@ -271,7 +298,10 @@ status codes, error messages, and pagination behavior at runtime.
 
 There are three test types, defined in the story. The example tests in
 `src/test/examples/` demonstrate each one and serve as starting points for
-feature tests.
+feature tests. The authentication feature tests (`src/features/auth/*.test.tsx`,
+`src/pages/LoginPage.test.tsx`) apply the same patterns to session
+restoration, route guarding, and login/logout flows — useful references when
+a feature needs to observe or control authentication state.
 
 ### Component Tests (`*.test.tsx`)
 

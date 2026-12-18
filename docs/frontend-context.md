@@ -372,6 +372,81 @@ Avoid exposing raw server errors.
 
 ---
 
+# Authentication
+
+Authentication state is managed through TanStack Query, consistent with the
+project's server-state conventions. There is no parallel Context or
+module-level user variable — every consumer reads from the same query entry.
+
+## Components
+
+All authentication components live in `features/auth/`:
+
+| Component / Hook   | Responsibility                                                                                                       |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| `AuthProvider`     | Application-level wrapper that mounts the session query at startup, syncs the centralized CSRF store, and bridges Axios 401/403 events into React Query. |
+| `useAuth`          | Single source of truth for authentication state. Returns `user`, `isAuthenticated`, `isLoading`, `csrfToken`, `login()`, `logout()`, `isLoggingIn`, `isLoggingOut`. |
+| `RequireAuth`      | Supplementary route guard for administrator-only pages. Renders nothing while the session is loading; redirects anonymous visitors to `/auth/login` with return-to-origin state (`location.state.from`). |
+| `LoginForm`        | Login form with client-side validation; submits credentials via `useAuth().login()` and navigates to the resolved post-login destination. |
+
+`RequireAuth` wraps `/books/create` and `/books/:id/edit` in the router.
+The backend (`requireAuth`, `requireRole`, CSRF validation) remains the
+definitive security control; the frontend guard only avoids rendering
+administrator UI to anonymous visitors.
+
+Public catalog routes (`/books`, `/books/:id`) are accessible without a
+session and are not wrapped in `RequireAuth`.
+
+## Session State
+
+- **Single query entry.** Authentication state lives under the
+  `["auth", "me"]` query key (`AUTH_QUERY_KEY`). `useSessionQuery` fetches
+  `GET /api/auth/me` with `staleTime: Infinity` and `retry: false`, so
+  session restoration happens once per page load.
+- **401 means unauthenticated, not an error.** A 401 from `/api/auth/me`
+  resolves to `null` (anonymous) instead of surfacing an error state, so
+  startup does not flash an error for visitors who are simply not logged in.
+- **Login** calls `POST /api/auth/login`, then writes the returned
+  `{ user, csrfToken }` into the shared query cache.
+- **Logout** calls `POST /api/auth/logout` and clears the shared entry only
+  after the backend confirms; a failed logout keeps the current state so the
+  UI never pretends the session was terminated.
+
+## CSRF Token Handling
+
+- The backend issues a CSRF token on `POST /api/auth/login` and
+  `GET /api/auth/me`.
+- The token is held in memory only (`shared/api/csrf.ts`) — session identity
+  lives exclusively in the httpOnly `connect.sid` cookie, never in
+  `localStorage` or `sessionStorage`.
+- `AuthProvider` keeps the store in sync with the session query data.
+- The shared Axios request interceptor attaches `X-CSRF-TOKEN` to outgoing
+  `POST`, `PATCH`, and `DELETE` requests automatically; feature code never
+  passes the token manually.
+
+## Axios Credential Configuration
+
+The shared Axios client (`shared/api/http.ts`) is configured with
+`withCredentials: true` so the httpOnly session cookie is sent with every
+request. Session identity is never read or stored in JavaScript.
+
+The response interceptor bridges status codes into the auth state via
+`shared/api/auth-events.ts` (avoiding circular imports between Axios and
+React Query):
+
+- **401** (excluding `/auth/*` endpoints): the session is gone or invalid —
+  the registered handler clears the shared auth state so route guards react.
+- **403** (excluding `/auth/*` endpoints): forbidden (authorization or CSRF
+  failure) — the registered handler refreshes the session data (and with it
+  the CSRF token) without logging the user out or retrying the request.
+
+Authentication endpoints (`/auth/login`, `/auth/me`, `/auth/logout`) are
+excluded from this global handling: a 401 from `/auth/me` is the normal
+"not logged in" answer during restoration, and a 401 from `/auth/login` is
+an invalid-credentials error owned by the login form.
+
+---
+
 # Testing
 
 The frontend is tested with Vitest, React Testing Library, and Mock Service Worker (MSW).
